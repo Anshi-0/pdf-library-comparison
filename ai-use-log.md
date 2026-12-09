@@ -1,16 +1,37 @@
-# AI and Copilot Use Log
+# AI Use Log
 
-**Important:** Complete this file only with interactions that actually occurred. Do not invent Copilot prompts, responses, dates, screenshots, or claims of acceptance.
+**Project:** PDFKit vs pdfmake vs Puppeteer comparison  
+**Date:** 9 December 2026
 
-| Date/time | Tool/model | File or task | Prompt actually submitted | Suggestion received | What I changed | How I verified it | Evidence file |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
+## GitHub Copilot Chat
 
-## Evidence to capture
+**Purpose:** Assistance with creating and reviewing minimal PDF-generation test scripts.
 
-- Screenshot of the real Copilot Chat prompt and response in the editor.
-- The relevant code diff showing what was accepted, modified, or rejected.
-- A test or command output verifying the resulting code.
-- Note whether a suggestion was accepted as-is, edited, or rejected.
+**Work performed:**
+- Used Copilot Chat to assist with the brief-specific test scripts for PDFKit, pdfmake and Puppeteer.
+- Reviewed the generated or revised code before running it.
+- Ran the three scripts and generated one-page A4 PDF outputs containing a three-row invoice table and the selected Gujarati and Devanagari sample strings.
+- Opened the generated PDFs in macOS Preview and visually inspected the results.
 
-ChatGPT assistance in preparing this research should be described separately from GitHub Copilot use. Do not describe ChatGPT-generated code as Copilot-generated code.
+**Evidence:** Two screenshots of the actual Copilot conversation are saved in the project's `screenshots/` directory.
+
+**Human verification:** The scripts were run locally. All three generated PDFs successfully. The visual inspection is limited to the four sample strings and does not establish comprehensive Indic-language support.
+
+## Claude
+
+**Purpose:** Independent critique of the draft research brief.
+
+**Work performed:**
+- Submitted the draft brief for critique of technical accuracy, verdicts, evidence quality, comparison fairness and limitations.
+- Received feedback identifying issues with memory claims, package-size interpretation, maintenance verdicts, Indic-rendering claims, benchmark interpretation and citation specificity.
+- Reviewed the feedback and accepted corrections only where supported by project evidence or a more appropriately qualified conclusion.
+
+**Evidence:** Claude's review response is retained in the project conversation/submission records.
+
+## Research and verification
+
+AI assistance was used as a productivity aid. Package metadata, GitHub issue searches, local test execution, benchmark outputs and generated PDFs were checked separately. AI-generated statements were not treated as verified evidence without supporting checks.
+
+## Limitations
+
+The original Gemini comparison table was unavailable. Candidate claims in the research brief are explicitly identified as reconstructed and are not represented as Gemini's original wording. Acceptance criteria were formalized retrospectively rather than before initial library inspection.
