@@ -6,7 +6,7 @@ A reproducible comparison of three Node.js approaches for generating invoices co
 
 This repository contains the three sample generators, three 300-invoice benchmark scripts, Noto Gujarati and Devanagari font files, sample PDFs, and benchmark JSON reports.
 
-**Important:** the benchmark reports are historical measurements from the uploaded project. The added audit and Docker memory scripts are utilities for validating a fresh rerun; they have not yet been run in this draft package.
+The Docker benchmark and cgroup memory utilities have been run. Per-library benchmark reports and cgroup captures are in `outputs/benchmarks/`. The historical results table below is retained unchanged from the uploaded reports and research notes; it is not a replacement or summary of those separate run artifacts.
 
 ## Requirements and compatibility
 
@@ -33,6 +33,16 @@ npm run sample:puppeteer
 ```
 
 Outputs are written under `outputs/`.
+
+### Brief-specific script verification
+
+The three brief-specific scripts ran successfully and generated one-page A4 PDFs, each with exactly three invoice data rows (excluding the header). The PDFs were visually inspected in macOS Preview; this was a visual check, not formal linguistic validation or confirmation of perfect Indic shaping.
+
+| Script | PDF output | Preview screenshot |
+|---|---|---|
+| `scripts/brief-test-pdfkit.js` | `outputs/brief-test-pdfkit.pdf` | `screenshots/brief-pdfkit.png` |
+| `scripts/brief-test-pdfmake.js` | `outputs/brief-test-pdfmake.pdf` | `screenshots/brief-pdfmake.png` |
+| `scripts/brief-test-puppeteer.js` | `outputs/brief-test-puppeteer.pdf` | `screenshots/brief-puppeteer.png` |
 
 ## Run the 300-invoice benchmarks on the host
 
@@ -65,13 +75,13 @@ docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   
 npm run audit:outputs
 ```
 
-`--memory=1g --memory-swap=1g` caps the container's memory plus swap allowance at 1 GiB. `record-cgroup-memory.js` records the cgroup v2 peak after the benchmark process exits. Preserve the generated `container-memory.json` files as fresh evidence.
+`--memory=1g --memory-swap=1g` caps the container's memory plus swap allowance at 1 GiB. `record-cgroup-memory.js` records the cgroup v2 peak after the benchmark process exits. These utilities have been run; each library has a `container-memory.json` capture alongside its `benchmark-report.json` under `outputs/benchmarks/`.
 
 The Puppeteer benchmark uses `--no-sandbox` in the isolated benchmark container. This is not a production deployment recommendation; production browser sandboxing and container security need a separate review.
 
 ## Recorded Docker benchmark results
 
-These values are copied from the uploaded reports and research notes; they are not represented as newly rerun results.
+These values are copied from the uploaded reports and research notes and are retained unchanged. They are distinct from the later run artifacts under `outputs/benchmarks/`; do not treat this table as a summary of those artifacts.
 
 | Metric | PDFKit | pdfmake | Puppeteer |
 |---|---:|---:|---:|
@@ -87,14 +97,14 @@ These values are copied from the uploaded reports and research notes; they are n
 
 ### Memory caveat
 
-The PDFKit Node peak RSS (107.30 MB) is higher than the reported whole-container cgroup peak (67.60 MiB). These are different accounting scopes and may treat shared pages differently, but the difference needs a fresh same-run measurement and raw evidence. Do not use the PDFKit cgroup figure to claim it has the lowest memory until this is reconciled.
+The historical PDFKit Node peak RSS (107.30 MB) is higher than its reported whole-container cgroup peak (67.60 MiB). These are different accounting scopes and may treat shared pages differently. The later cgroup captures are separate artifacts and must not be paired with the historical RSS figures as though they came from the same run. Reconcile same-run raw evidence before making a memory ranking; do not use the historical PDFKit cgroup figure to claim it has the lowest memory.
 
 ## Current evidence limitations
 
-1. The sample visual checks report readable Gujarati and Hindi, but PDFKit has noted spacing/vowel-mark issues. Complex conjuncts and matra combinations have not been comprehensively tested.
-2. The existing screenshot folder was empty in the uploaded ZIP. Add actual screenshots of the rendered PDFs before submission.
+1. The brief PDFs were visually inspected in macOS Preview, but this is not formal linguistic validation and does not establish perfect Indic shaping. PDFKit has noted spacing/vowel-mark issues; complex conjuncts and matra combinations have not been comprehensively tested.
+2. The screenshots folder now contains actual screenshots, including the three brief-PDF screenshots listed above.
 3. The Node 20 requirement conflicts with the current Puppeteer lockfile engine requirement.
-4. The existing measurements are sequential. They do not prove performance under concurrent production requests or the memory use of the complete application.
+4. The benchmark measurements are sequential. They do not establish production concurrency performance or the memory use of the complete application.
 5. The original project did not include a README, populated recommendation memo, populated AI-use log, or Git history.
 6. The original project package metadata declares ISC, but a corresponding project `LICENSE` file was not present in the uploaded ZIP. Confirm the intended project licence and add its full text before publishing.
 
@@ -113,14 +123,31 @@ The PDFKit Node peak RSS (107.30 MB) is higher than the reported whole-container
 │   ├── pdfkit-test.js
 │   ├── pdfmake-test.js
 │   ├── puppeteer-test.js
+│   ├── brief-test-pdfkit.js
+│   ├── brief-test-pdfmake.js
+│   ├── brief-test-puppeteer.js
 │   ├── benchmark-pdfkit.js
 │   ├── benchmark-pdfmake.js
 │   ├── benchmark-puppeteer.js
 │   ├── audit-benchmark-outputs.js
 │   └── record-cgroup-memory.js
-└── outputs/
+├── outputs/
+    ├── brief-test-pdfkit.pdf
+    ├── brief-test-pdfmake.pdf
+    ├── brief-test-puppeteer.pdf
     ├── benchmarks/
     └── extra-run-archive/
+└── screenshots/
+    ├── brief-pdfkit.png
+    ├── brief-pdfmake.png
+    ├── brief-puppeteer.png
+    ├── indic-pdfkit.png
+    ├── indic-pdfmake.png
+    ├── indic-puppeteer.png
+    ├── pdfkit-invoice.png
+    ├── pdfmake-invoice.png
+    ├── puppeteer-invoice.png
+    └── README.md
 ```
 
 ## Official references
