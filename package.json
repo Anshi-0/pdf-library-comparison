@@ -1,0 +1,29 @@
+{
+  "name": "pdf-library-research",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "sample:pdfkit": "node scripts/pdfkit-test.js",
+    "sample:pdfmake": "node scripts/pdfmake-test.js",
+    "sample:puppeteer": "node scripts/puppeteer-test.js",
+    "sample:all": "npm run sample:pdfkit && npm run sample:pdfmake && npm run sample:puppeteer",
+    "benchmark:pdfkit": "node scripts/benchmark-pdfkit.js",
+    "benchmark:pdfmake": "node scripts/benchmark-pdfmake.js",
+    "benchmark:puppeteer": "node scripts/benchmark-puppeteer.js",
+    "audit:outputs": "node scripts/audit-benchmark-outputs.js",
+    "test": "npm run audit:outputs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "pdfkit": "^0.21.0",
+    "pdfmake": "^0.3.16",
+    "puppeteer": "^26.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

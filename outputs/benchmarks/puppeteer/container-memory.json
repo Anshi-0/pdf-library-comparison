@@ -1,0 +1,10 @@
+{
+  "library": "puppeteer",
+  "capturedAt": "2026-12-09T14:05:56.329Z",
+  "measurement": "cgroup v2 whole-container memory",
+  "memoryPeakBytes": 628494336,
+  "memoryPeakMiB": 599.38,
+  "memoryLimitBytes": 1073741824,
+  "memoryCurrentBytes": 19623936,
+  "note": "Capture this immediately after the benchmark in the same fresh container."
+}

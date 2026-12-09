@@ -1,0 +1,133 @@
+# PDF library benchmark: PDFKit vs pdfmake vs Puppeteer
+
+A reproducible comparison of three Node.js approaches for generating invoices containing Gujarati and Hindi text, tables, a logo, and a QR code.
+
+## Project status
+
+This repository contains the three sample generators, three 300-invoice benchmark scripts, Noto Gujarati and Devanagari font files, sample PDFs, and benchmark JSON reports.
+
+**Important:** the benchmark reports are historical measurements from the uploaded project. The added audit and Docker memory scripts are utilities for validating a fresh rerun; they have not yet been run in this draft package.
+
+## Requirements and compatibility
+
+- Docker Desktop (for the 1 GiB container test)
+- Node.js **22.12.0 or newer** for the currently locked Puppeteer 26.0.0 package
+- npm
+- The project brief originally listed Node.js 20. The current lockfile's Puppeteer package declares Node.js `>=22.12.0`, so the Node 20 target is **not currently satisfied**. Either formally update the runtime requirement or select a Puppeteer version compatible with Node 20 and rerun the tests. Do not claim Node 20 compatibility from the current results.
+- The Docker benchmark was recorded on Node.js 22.23.5, ARM64 Linux.
+
+## Install
+
+```bash
+npm ci
+```
+
+The `puppeteer` package downloads a compatible browser during installation. This is different from `puppeteer-core`, which does not manage a browser download.
+
+## Generate one sample invoice per library
+
+```bash
+npm run sample:pdfkit
+npm run sample:pdfmake
+npm run sample:puppeteer
+```
+
+Outputs are written under `outputs/`.
+
+## Run the 300-invoice benchmarks on the host
+
+```bash
+npm run benchmark:pdfkit
+npm run benchmark:pdfmake
+npm run benchmark:puppeteer
+npm run audit:outputs
+```
+
+The benchmark scripts generate 300 invoices sequentially. QR preparation is outside the timed section. Puppeteer's browser startup is also outside its timed section. Node RSS is sampled by the scripts; Puppeteer's Node RSS does not include the separate Chrome process.
+
+## Run the 1 GiB Docker benchmarks
+
+Build the image:
+
+```bash
+docker build -t pdf-library-benchmark .
+```
+
+Then run each library in a fresh container:
+
+```bash
+docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-pdfkit.js && node scripts/record-cgroup-memory.js pdfkit"
+
+docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-pdfmake.js && node scripts/record-cgroup-memory.js pdfmake"
+
+docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-puppeteer.js && node scripts/record-cgroup-memory.js puppeteer"
+
+npm run audit:outputs
+```
+
+`--memory=1g --memory-swap=1g` caps the container's memory plus swap allowance at 1 GiB. `record-cgroup-memory.js` records the cgroup v2 peak after the benchmark process exits. Preserve the generated `container-memory.json` files as fresh evidence.
+
+The Puppeteer benchmark uses `--no-sandbox` in the isolated benchmark container. This is not a production deployment recommendation; production browser sandboxing and container security need a separate review.
+
+## Recorded Docker benchmark results
+
+These values are copied from the uploaded reports and research notes; they are not represented as newly rerun results.
+
+| Metric | PDFKit | pdfmake | Puppeteer |
+|---|---:|---:|---:|
+| Invoices | 300 | 300 | 300 |
+| Errors | 0 | 0 | 0 |
+| Time | 22.12 s | 24.08 s | 32.75 s |
+| Output size | 2.88 MB | 3.87 MB | 17.63 MB |
+| Node peak RSS | 107.30 MB | 110.86 MB | 113.60 MB |
+| Reported cgroup peak | 67.60 MiB | 176.81 MiB* | 743.05 MiB |
+| 600-second target | Pass | Pass | Pass |
+
+`*` The research notes also contain 176.89 MiB for pdfmake. The exact conversion of 185,479,168 bytes is 176.81 MiB. Confirm the raw byte value from the original Docker run before final submission.
+
+### Memory caveat
+
+The PDFKit Node peak RSS (107.30 MB) is higher than the reported whole-container cgroup peak (67.60 MiB). These are different accounting scopes and may treat shared pages differently, but the difference needs a fresh same-run measurement and raw evidence. Do not use the PDFKit cgroup figure to claim it has the lowest memory until this is reconciled.
+
+## Current evidence limitations
+
+1. The sample visual checks report readable Gujarati and Hindi, but PDFKit has noted spacing/vowel-mark issues. Complex conjuncts and matra combinations have not been comprehensively tested.
+2. The existing screenshot folder was empty in the uploaded ZIP. Add actual screenshots of the rendered PDFs before submission.
+3. The Node 20 requirement conflicts with the current Puppeteer lockfile engine requirement.
+4. The existing measurements are sequential. They do not prove performance under concurrent production requests or the memory use of the complete application.
+5. The original project did not include a README, populated recommendation memo, populated AI-use log, or Git history.
+6. The original project package metadata declares ISC, but a corresponding project `LICENSE` file was not present in the uploaded ZIP. Confirm the intended project licence and add its full text before publishing.
+
+## Repository structure
+
+```text
+.
+├── README.md
+├── research-brief.md
+├── recommendation-memo.md
+├── fact-check-log.md
+├── ai-use-log.md
+├── THIRD_PARTY_NOTICES.md
+├── fonts/
+├── scripts/
+│   ├── pdfkit-test.js
+│   ├── pdfmake-test.js
+│   ├── puppeteer-test.js
+│   ├── benchmark-pdfkit.js
+│   ├── benchmark-pdfmake.js
+│   ├── benchmark-puppeteer.js
+│   ├── audit-benchmark-outputs.js
+│   └── record-cgroup-memory.js
+└── outputs/
+    ├── benchmarks/
+    └── extra-run-archive/
+```
+
+## Official references
+
+- PDFKit repository and MIT licence: https://github.com/foliojs/pdfkit
+- pdfmake npm page, MIT licence, and PDFKit relationship: https://www.npmjs.com/package/pdfmake
+- Puppeteer repository and Apache-2.0 licence: https://github.com/puppeteer/puppeteer
+- Puppeteer releases: https://github.com/puppeteer/puppeteer/releases
+- Noto Gujarati font and OFL 1.1: https://github.com/notofonts/gujarati
+- Noto Devanagari font and OFL 1.1: https://github.com/notofonts/devanagari

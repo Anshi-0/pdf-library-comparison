@@ -1,0 +1,13 @@
+{
+  "library": "PDFKit",
+  "invoicesRequested": 300,
+  "invoicesGenerated": 300,
+  "errors": 0,
+  "elapsedSeconds": 22.12,
+  "averageSecondsPerInvoice": 0.0737,
+  "totalPDFSizeMB": 2.88,
+  "baselineRSSMB": 64.11,
+  "peakRSSMB": 107.3,
+  "targetSeconds": 600,
+  "targetMet": true
+}

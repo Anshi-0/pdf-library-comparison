@@ -1,0 +1,13 @@
+{
+  "library": "pdfmake",
+  "invoicesRequested": 300,
+  "invoicesGenerated": 300,
+  "errors": 0,
+  "elapsedSeconds": 24.08,
+  "averageSecondsPerInvoice": 0.0803,
+  "totalPDFSizeMB": 3.87,
+  "baselineRSSMB": 65.54,
+  "peakRSSMB": 110.86,
+  "targetSeconds": 600,
+  "targetMet": true
+}

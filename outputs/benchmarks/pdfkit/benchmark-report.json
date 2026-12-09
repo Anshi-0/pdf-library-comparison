@@ -1,0 +1,20 @@
+{
+  "library": "PDFKit",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "arm64"
+  },
+  "memoryScope": "Node.js process RSS only; excludes other processes",
+  "timingScope": "Timed invoice-generation loop; setup is outside the timer",
+  "invoicesRequested": 300,
+  "invoicesGenerated": 300,
+  "errors": 0,
+  "elapsedSeconds": 21.89,
+  "averageSecondsPerInvoice": 0.073,
+  "totalPDFSizeMB": 2.88,
+  "baselineRSSMB": 64.3,
+  "peakRSSMB": 104.64,
+  "targetSeconds": 600,
+  "targetMet": true
+}

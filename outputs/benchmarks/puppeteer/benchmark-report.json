@@ -1,0 +1,13 @@
+{
+  "library": "Puppeteer",
+  "invoicesRequested": 300,
+  "invoicesGenerated": 300,
+  "errors": 0,
+  "elapsedSeconds": 32.07,
+  "averageSecondsPerInvoice": 0.1069,
+  "totalPDFSizeMB": 17.63,
+  "baselineRSSMB": 95.89,
+  "peakRSSMB": 118.68,
+  "targetSeconds": 600,
+  "targetMet": true
+}
