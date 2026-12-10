@@ -1,299 +1,57 @@
-# PDF Generation Library Comparison
-## Research and Benchmark Report
+# Recommendation memo: PDF generation for the Surat invoicing application
 
-**Project:** Node.js invoicing application  
-**Research date:** 9 December 2026  
-**Runtime:** Node.js 22.23.5 in Docker  
-**Container architecture:** Linux ARM64  
-**Container memory limit:** 1 GiB  
-**Workload target:** Generate 300 invoices within 10 minutes
+**Decision stage:** Next implementation spike; not production approval  
+**Evidence reviewed:** 10 December 2026  
+**Target:** Node.js 20, 1 GiB RAM, 300 invoices per 10 minutes, Gujarati/Hindi, A4 tables, logo, QR and INR amounts.
 
----
+## Recommendation
 
-## 1. Executive summary
+**Advance pdfmake to the next functional prototype, with PDFKit retained as the performance fallback. Do not approve production deployment yet.**
 
-This project evaluates PDFKit, pdfmake, and Puppeteer as PDF-generation options for a Node.js invoicing application.
+The recorded sequential Docker run generated 300 PDFs with zero reported errors in 21.89 seconds (PDFKit), 23.70 seconds (pdfmake) and 32.07 seconds (Puppeteer). All beat the 600-second target. The PDFKit/pdfmake time difference is small in a single run and has no repeated-run variance, so it is not a strong enough reason by itself to choose a lower-level imperative API. pdfmake's declarative document definitions and documented table, image, font and QR support align with invoice composition. pdfmake depends on PDFKit, so the two share an underlying component and are not independent rendering stacks.
 
-The evaluation considers:
+## Decision against the five founder criteria
 
-- PDF generation speed.
-- Memory consumption.
-- Output file size.
-- Gujarati and Hindi text rendering.
-- A4 page layout and tables.
-- QR-code and logo integration potential.
-- Deployment and operational complexity.
+| Criterion | PDFKit | pdfmake | Puppeteer | Decision implication |
+|---|---|---|---|---|
+| Node 20 compatibility | Repository manifest states Node >=20; application not run on Node 20. | npm manifest states Node >=20.19.0; application not run on Node 20. | Locked 26.0.0 declares Node >=22.12.0; current 26.1.0 manifest same. | **No candidate fully passed the application-level Node 20 test.** Puppeteer current lock is incompatible with target. |
+| Gujarati/Hindi rendering | Four strings visually checked; no exhaustive shaping test. | Same four-string visual check; no native-speaker validation. | Same four-string visual check in browser PDF; not cross-viewer/exhaustive. | No final language pass. Extend with conjunct/matra corpus and native-speaker review. |
+| A4 invoice feature fidelity | A4 and three rows checked; production logo/QR/INR acceptance not proven in brief scripts. | A4 and three rows checked; production logo/QR/INR acceptance not proven. Declarative tables/QR support make it promising. | A4 and three rows checked; production logo/QR/INR acceptance not proven. HTML/CSS is natural if templates already exist. | pdfmake is best next prototype fit, not a proven production pass. |
+| 300 invoices <=600 s | 300/300, zero errors, 21.89 s in one run. | 300/300, zero errors, 23.70 s in one run. | 300/300, zero errors, 32.07 s in one run. | All passed the recorded sequential throughput gate. Repeat and test concurrency before capacity claims. |
+| Whole-app memory <=1 GiB; investigate <600 MiB | Container completed; cgroup value 75.83 MiB conflicts with Node RSS 104.64 MB. | Container completed; cgroup 71.97 MiB conflicts with Node RSS 107.45 MB. | Container completed; cgroup 599.38 MiB once; Node RSS excludes Chrome. | No trustworthy cross-library memory ranking. Rebuild instrumentation and repeat. |
 
-All three libraries generated 300 invoices successfully in the tested Docker environment, with zero reported errors. Each completed the workload in substantially less than the 600-second target.
+## Why pdfmake for the next prototype
 
-**Preliminary recommendation: PDFKit.**
+1. The invoice is a structured business document, not just a canvas. Declarative tables, styles and reusable definitions should reduce manual layout code.
+2. The feature model aligns with item rows, totals, logo, font embedding and QR integration.
+3. Its recorded generation time was 23.70 seconds, only 1.81 seconds slower than PDFKit in this single run and still far below the ten-minute ceiling.
+4. The project uses Noto Gujarati and Devanagari fonts, but the current four-string visual sample is insufficient for language sign-off.
+5. pdfmake's direct dependency list includes PDFKit. Dependency and security review must consider the complete lockfile graph, not only pdfmake's top-level package.
 
-PDFKit achieved the shortest generation time and smallest combined PDF output in the measured Docker workload. pdfmake is a strong alternative where declarative document definitions and built-in table and QR-code features are important. Puppeteer is attractive when the invoice is already designed as HTML and CSS, but its browser runtime introduces additional deployment and memory overhead.
+## Deployment and Surat-specific acceptance
 
-This recommendation is specific to the tested workload and environment. It is not a claim that one library is universally superior.
+The product context implies Indian invoice details: INR formatting, seller/buyer GSTIN fields where applicable, HSN/SAC and tax breakup (CGST/SGST/IGST as applicable), invoice number/date, place of supply, and clear Gujarati/Hindi descriptions. These are requirements to validate with the founder/accounting domain owner; this technical benchmark did not validate GST statutory compliance or legal invoice wording. QR payload correctness must be tested against the actual intended payment or invoice workflow, not merely that a QR image appears. Use real anonymised Surat textile/trading invoice examples and have a Gujarati/Hindi reviewer check conjuncts, matras, numerals and mixed-script wrapping.
 
-## 2. Evaluation environment
+## Risks and blockers
 
-| Item | Configuration |
-|---|---|
-| Host computer | Apple Silicon Mac |
-| Host RAM | 8 GB |
-| Host Node.js | v22.17.0 |
-| Docker Node.js | v22.23.5 |
-| Docker architecture | ARM64 |
-| Docker memory limit | 1 GiB |
-| Docker memory swap | 1 GiB |
-| Required invoice count | 300 |
-| Maximum allowed time | 600 seconds |
-| PDF page size | A4 |
-| Indic fonts | Noto Sans Gujarati and Noto Sans Devanagari |
+- **Node mismatch:** Docker benchmark used Node 22.23.5 on ARM64 Linux, not Node 20 or production x86. Puppeteer 26.0.0 requires Node >=22.12.0. Either select a compatible version and rerun or formally change the runtime requirement.
+- **Memory evidence:** Node RSS excludes Chrome. PDFKit/pdfmake cgroup peaks being below Node RSS signals a measurement defect or scope mismatch. The 599.38 MiB Puppeteer cgroup peak is one sample, not a production headroom guarantee.
+- **Indic shaping:** Four strings do not represent the full Gujarati/Devanagari shaping space. Search results on GitHub include prior Gujarati/Hindi/non-English font questions for all three ecosystems; issue search is a signal, not a defect rate.
+- **Browser footprint:** Puppeteer installation downloads Chrome for Testing (~282 MB Linux); puppeteer-core does not download a browser but requires an operator-managed compatible browser.
+- **Architecture/load:** Sequential ARM64 tests do not predict concurrent x86 production behaviour. Browser sandboxing was disabled for the isolated Puppeteer Docker benchmark; this is not a production security recommendation.
+- **Licence/dependencies:** Package licence declarations are not a complete legal audit. Review the exact lockfile, transitive dependency licences, advisories, browser binaries and Noto font OFL notices; generate an SBOM.
 
-The project uses locally stored font files rather than external font URLs.
+## Claude critique and changes made
 
-## 3. Libraries evaluated
+Claude reviewed the draft and flagged unsupported or weakly supported claims concerning memory ranking, package-size interpretation, maintenance signals, Indic rendering, benchmark comparability and citation quality. The revised research brief and fact-check log address these by: (a) separating Node RSS from cgroup whole-container readings and removing unsupported memory ranking; (b) distinguishing npm wrapper size from deployment footprint; (c) treating recent releases as activity evidence, not a maintenance guarantee; (d) describing the four-string Indic test as a limited visual spot check; (e) identifying the benchmark as one sequential ARM64/Node 22 run; and (f) adding dated primary-source links and explicit verdict labels. Claude did not run the scripts or independently reproduce the benchmarks. The original Gemini table was not retained, so its seven candidate claims are reconstructed and labelled as such. The five criteria were formalised retrospectively, not preregistered.
 
-### 3.1 PDFKit
+## Next decision gates
 
-PDFKit is a JavaScript PDF-generation library for Node.js and browsers. It provides a programmatic, chainable API for creating PDF documents.
+1. Run the exact locked app under the required Node 20 version; if incompatible, propose a version change with the founder.
+2. Test actual anonymised invoices with logo, QR payload, INR formatting, tax breakdown and page overflow.
+3. Extend Indic test strings to conjuncts, half-forms, reph/eyelash-ra, matras, mixed Gujarati/Hindi/Latin and numerals; capture zoomed screenshots and obtain native-speaker sign-off.
+4. Repeat each benchmark at least five times; test representative concurrency and x86 deployment.
+5. Fix memory recorder, measure process-tree/cgroup peak consistently, include Chrome and enforce 1 GiB limit.
+6. Review complete dependency tree, advisories, licences and generate SBOM.
 
-**Strengths**
-- Direct programmatic control over document layout.
-- Suitable for custom invoice layouts.
-- Local font registration and embedding.
-- Small output files in this benchmark.
-- Fastest measured generation time.
-
-**Limitations**
-- Layout and table positioning require more manual work than a declarative document-definition approach.
-- Complex layouts require additional application code.
-- Indic shaping should be validated against the application's actual language content.
-
-Official project: https://github.com/foliojs/pdfkit
-
-License: MIT.
-
-### 3.2 pdfmake
-
-pdfmake is a JavaScript PDF-generation library for server-side and browser applications. It uses declarative document definitions.
-
-**Strengths**
-- Declarative document structure.
-- Table and column support.
-- Automatic line wrapping and page layout.
-- Font embedding.
-- QR-code support documented by the project.
-- Convenient styling and reusable document definitions.
-
-**Limitations**
-- Its document-definition model may require learning and adaptation.
-- Output files were larger than PDFKit's in this benchmark.
-- The project emitted a warning about URL and local file access policies during setup; these policies should be configured deliberately in a production application.
-
-Official project: https://github.com/bpampuch/pdfmake
-
-License: MIT.
-
-### 3.3 Puppeteer
-
-Puppeteer provides a high-level API for controlling Chrome or other supported browsers. It can generate PDFs from HTML pages using browser rendering.
-
-**Strengths**
-- HTML and CSS-based invoice design.
-- Browser text-rendering and layout capabilities.
-- Suitable for teams already maintaining HTML invoice templates.
-- Flexible support for logos, CSS styling, and complex visual layouts.
-
-**Limitations**
-- Requires a compatible browser installation.
-- More deployment dependencies than a direct PDF-generation library.
-- Browser process memory must be included in capacity planning.
-- Larger PDF output and slower generation in this benchmark.
-
-Official project: https://github.com/puppeteer/puppeteer
-
-License: Apache-2.0.
-
-## 4. Docker benchmark results
-
-The following results are from the latest recorded Docker benchmark run, with a 1 GiB container memory limit.
-
-| Metric | PDFKit | pdfmake | Puppeteer |
-|---|---:|---:|---:|
-| Invoices requested | 300 | 300 | 300 |
-| Invoices generated | 300 | 300 | 300 |
-| Errors | 0 | 0 | 0 |
-| Elapsed time | 21.89 s | 23.70 s | 32.07 s |
-| Average time per invoice | 0.073 s | 0.079 s | 0.107 s |
-| Combined PDF output | 2.88 MB | 3.87 MB | 17.63 MB |
-| Baseline Node.js RSS | 64.30 MB | 65.19 MB | 95.89 MB |
-| Peak Node.js RSS | 104.64 MB | 107.45 MB | 118.68 MB |
-| 600-second target | Pass | Pass | Pass |
-
-**Important memory-measurement qualification**
-
-Node.js RSS does not include memory used by separate processes such as Chrome.
-
-The benchmark also recorded cgroup v2 whole-container peak values:
-
-| Library | Recorded cgroup peak |
-|---|---:|
-| PDFKit | 75.83 MiB |
-| pdfmake | 71.97 MiB |
-| Puppeteer | 599.38 MiB |
-
-The PDFKit and pdfmake cgroup peak values are lower than their reported Node.js peak RSS values. These measurements are inconsistent and should not be used to rank memory consumption until the recording method is investigated and validated. Puppeteer's cgroup value includes the browser process and is more useful for understanding its additional process overhead, but it should also be revalidated under repeated runs.
-
-The 1 GiB Docker limit was applied to each benchmark run. All three workloads completed successfully.
-
-## 5. Host benchmark results
-
-Earlier host-side measurements on the Apple Silicon Mac were:
-
-| Metric | PDFKit | pdfmake | Puppeteer |
-|---|---:|---:|---:|
-| Invoices generated | 300 | 300 | 300 |
-| Errors | 0 | 0 | 0 |
-| Elapsed time | 15.32 s | 17.59 s | 36.90 s |
-| Combined PDF output | 2.88 MB | 3.87 MB | 26.58 MB |
-| Baseline Node.js RSS | 57.95 MB | 59.81 MB | 83.55 MB |
-| Peak Node.js RSS | 199.98 MB | 212.69 MB | 117.75 MB |
-
-The host and Docker results should not be treated as identical environments. In particular, the Puppeteer output sizes differ between the recorded host and container runs.
-
-## 6. Gujarati and Hindi rendering validation
-
-The project generated equivalent one-page A4 invoice PDFs using all three libraries.
-
-The test included these Gujarati strings:
-
-- ક્ષમતા
-- જ્ઞાન
-
-And these Hindi strings:
-
-- क्षत्रिय
-- प्रार्थना
-
-Each invoice contained exactly three data rows, with description, quantity, and amount columns.
-
-Visual inspection was performed in macOS Preview. This was a visual spot check only; it is not formal linguistic validation and does not establish perfect Indic shaping.
-
-### Brief-specific script run
-
-All three brief-specific scripts ran successfully and generated one-page A4 PDFs, each with exactly three invoice data rows (excluding the header). The PDFs were visually inspected in macOS Preview.
-
-| Script | Generated PDF | File size |
-|---|---|---:|
-| `scripts/brief-test-pdfkit.js` | `outputs/brief-test-pdfkit.pdf` | 5.9 KB |
-| `scripts/brief-test-pdfmake.js` | `outputs/brief-test-pdfmake.pdf` | 8.3 KB |
-| `scripts/brief-test-puppeteer.js` | `outputs/brief-test-puppeteer.pdf` | 62 KB |
-
-This visual check does not constitute formal linguistic validation or confirm perfect Gujarati or Devanagari shaping.
-
-### PDF output verification
-
-| Library | Pages | Page dimensions | File size | Result |
-|---|---:|---|---:|---|
-| PDFKit | 1 | 595.28 × 841.89 pt | 6,044 bytes | Pass |
-| pdfmake | 1 | 595.28 × 841.89 pt | 8,528 bytes | Pass |
-| Puppeteer | 1 | 595.92 × 841.92 pt | 63,866 bytes | Pass |
-
-All three outputs are effectively A4.
-
-**Scope limitation:** This test validates four selected strings, not every possible Gujarati or Devanagari conjunct, vowel mark, font variation, or mixed-language paragraph. Production acceptance should include representative real invoice content and native-speaker review.
-
-## 7. Feature and implementation comparison
-
-| Requirement | PDFKit | pdfmake | Puppeteer |
-|---|---|---|---|
-| Custom invoice layout | Yes | Yes | Yes |
-| Tables | Manual/programmatic layout | Built-in declarative tables | HTML tables |
-| Local font embedding | Yes | Yes | Yes, through CSS and browser rendering |
-| QR code | Via QR library or generated image | Documented QR support | Via HTML/image integration |
-| Logo | Image embedding | Image support | HTML image |
-| HTML/CSS templates | Not its primary model | Not its primary model | Native approach |
-| Browser runtime required | No | No | Yes |
-
-The project already includes the `qrcode` dependency, which can be used to generate QR-code images for integration with PDFKit or Puppeteer. pdfmake also documents QR-code support.
-
-## 8. Performance interpretation
-
-For the 300-invoice Docker workload:
-
-- PDFKit was the fastest measured option at 21.89 seconds.
-- pdfmake completed in 23.70 seconds, close to PDFKit.
-- Puppeteer completed in 32.07 seconds.
-- All three were comfortably below the 600-second limit.
-
-PDFKit's measured combined output was the smallest. Puppeteer's output was substantially larger in the Docker run.
-
-These results represent sequential benchmark execution. They do not establish throughput or memory behavior under concurrent production requests.
-
-## 9. Recommendation
-
-### Recommended default: PDFKit
-
-PDFKit is the preliminary recommendation for this application's measured workload because it:
-
-1. Generated all 300 test invoices successfully.
-2. Had the shortest measured Docker generation time.
-3. Produced the smallest combined PDF output.
-4. Does not require a separate browser process.
-5. Supports local font embedding and programmatic layout.
-
-### When pdfmake may be preferable
-
-Choose pdfmake if the team prioritizes declarative document definitions, structured tables, reusable styling, and its documented QR-code capabilities. Its benchmark performance was close to PDFKit.
-
-### When Puppeteer may be preferable
-
-Choose Puppeteer if invoice templates are already authored in HTML and CSS, or if browser-based layout fidelity is a primary requirement. Its additional browser runtime and measured memory overhead should be considered in deployment sizing.
-
-## 10. Limitations and outstanding work
-
-The current results do not establish:
-
-- Performance under concurrent invoice requests.
-- Memory behavior under sustained production traffic.
-- Performance with large logos, complex tables, or unusually long invoices.
-- Comprehensive Gujarati and Hindi shaping support.
-- PDF accessibility or PDF/UA compliance.
-- PDF/A compliance.
-- Cross-platform rendering consistency.
-- Production security configuration for arbitrary HTML, URLs, or local file access.
-
-The following evidence is still required before calling this a complete, independently reproducible research project:
-
-1. Validate and correct the cgroup memory recorder.
-2. Repeat benchmarks to measure run-to-run variation.
-3. Add concurrency and sustained-load tests.
-4. Record exact installed package versions from the lockfile.
-5. Archive the actual LICENSE files and font licenses.
-6. Capture repository last-commit dates and open-issue counts from the official GitHub repositories.
-7. Publish the project in a public GitHub repository.
-8. Include reproducible commands, benchmark JSON reports, PDFs, and genuine screenshots.
-9. Preserve genuine Copilot Chat evidence if AI-assisted development is part of the evaluation.
-
-## 11. Final conclusion
-
-All three libraries passed the tested 300-invoice sequential workload under the configured 1 GiB Docker memory limit and completed within the ten-minute requirement.
-
-PDFKit is the strongest preliminary choice based on measured speed and output size. pdfmake is a competitive alternative with a convenient declarative model and documented QR support. Puppeteer is best justified when HTML/CSS rendering is an important application requirement.
-
-The final choice should be confirmed after memory measurement validation, concurrency testing, and production-like Gujarati and Hindi invoice testing.
-
----
-
-## References
-
-- PDFKit: https://github.com/foliojs/pdfkit
-- PDFKit license: https://github.com/foliojs/pdfkit/blob/master/LICENSE
-- pdfmake: https://github.com/bpampuch/pdfmake
-- pdfmake license: https://github.com/bpampuch/pdfmake/blob/master/LICENSE
-- Puppeteer: https://github.com/puppeteer/puppeteer
-- Puppeteer license: https://github.com/puppeteer/puppeteer/blob/main/LICENSE
-- PDFKit npm package: https://www.npmjs.com/package/pdfkit
-- pdfmake npm package: https://www.npmjs.com/package/pdfmake
-- Puppeteer npm package: https://www.npmjs.com/package/puppeteer
-
-**Report status:** Initial research report. Benchmark data and visual checks are based on the project's recorded tests; repository activity statistics and independent concurrency validation remain outstanding.
+**Decision:** pdfmake is the preferred next-stage functional prototype; PDFKit is the speed-focused fallback; Puppeteer is conditional on an HTML/CSS template requirement. No library has yet passed every founder criterion.
