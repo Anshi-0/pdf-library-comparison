@@ -1,217 +1,37 @@
-# Fact-Check Log: PDF Library Comparison
+# Fact-check log — PDFKit, pdfmake and Puppeteer
 
-## 1. Purpose
+**Verification date for source checks:** 10 December 2026  
+**Scope:** Seven reconstructed candidate claims corresponding to the assignment's seven comparison rows. The original Gemini table was not retained, so these are not verbatim Gemini quotations.
 
-This log verifies AI-generated claims about PDFKit, pdfmake, and Puppeteer for a Node.js invoicing application. Evidence is collected from official documentation, GitHub repositories, and practical testing.
+## Verdict definitions
 
-## 2. Fact-check table
+- **Verified / Correct:** evidence supports the claim as worded.
+- **False / Wrong:** evidence contradicts the claim as worded.
+- **Partly correct:** evidence supports only a narrower or qualified version.
+- **Not verifiable:** available evidence or a reproducible test is insufficient.
 
-| AI claim | Verification method | Verdict | Evidence source |
-|---|---|---|---|
-| PDFKit uses the MIT licence | Checked the official GitHub repository's LICENSE file | Verified | https://github.com/foliojs/pdfkit |
-| pdfmake uses the GPL-3.0 licence | Checked the official GitHub repository's LICENSE file; it identifies MIT | False | https://github.com/bpampuch/pdfmake |
-| Puppeteer uses the Apache-2.0 licence | Checked the official GitHub repository's LICENSE file | Verified | https://github.com/puppeteer/puppeteer |
-| PDFKit has been unmaintained since 2019 | Checked official GitHub releases; found v0.21.0, published approximately three weeks before checking | False | https://github.com/foliojs/pdfkit/releases |
-| pdfmake is actively maintained | Checked official GitHub releases; found v0.3.16, published approximately four days before checking | Verified | https://github.com/bpampuch/pdfmake/releases |
-| Puppeteer is actively maintained | Checked official GitHub releases; found recent releases, including v26.0.0 | Verified | https://github.com/puppeteer/puppeteer/releases |
-| pdfmake is built on PDFKit | Checked the official pdfmake README, which describes it as based on PDFKit | Verified | https://github.com/bpampuch/pdfmake |
-| Puppeteer does not download a browser during installation | Checked official installation documentation; standard Puppeteer automatically downloads a compatible Chrome browser | False | https://pptr.dev/guides/installation |
-| PDFKit supports custom fonts for Gujarati and Hindi | Checked documentation; PDFKit supports TTF, OTF and other font formats. Correct Indic shaping is not yet established | Partially true | https://pdfkit.org/docs/getting_started.html |
-| pdfmake supports custom TTF fonts | Checked official font documentation and font-family configuration | Verified | https://pdfmake.github.io/docs/0.1/fonts-and-styles/ |
-| Puppeteer generates PDFs using browser rendering | Checked official Page.pdf() API documentation | Verified | https://pptr.dev/api/puppeteer.page.pdf |
-| All three libraries render Gujarati and Hindi correctly by default | Requires generating and visually inspecting sample PDFs with Gujarati and Hindi text | Pending | Practical PDF tests required |
-| All three libraries can handle 300 invoices within 10 minutes | Requires comparable performance benchmarks measuring time, memory and errors | Pending | Practical benchmark required |
-| PDFKit has low memory usage | Requires measuring peak memory during invoice generation | Pending | Practical benchmark required |
-| pdfmake has low memory usage | Requires measuring peak memory during invoice generation | Pending | Practical benchmark required |
-| Puppeteer uses approximately 30 MB per page | Requires measuring actual browser and process memory during testing | Pending | Practical benchmark required |
+## Claim-by-claim audit
 
-## 3. Verdict definitions
+| # | Candidate AI claim (reconstructed) | Verification method and date | Verdict | Evidence |
+|---|---|---|---|---|
+| 1 — L1 Licence | All three libraries have permissive package licences. | Read npm metadata and official licence files on 10 Dec 2026. PDFKit 0.21.0 and pdfmake 0.3.16: MIT; Puppeteer 26.0.0: Apache-2.0. Does not clear every transitive package, browser, font or asset. | **Correct** | [PDFKit licence](https://github.com/foliojs/pdfkit/blob/master/LICENSE) · [pdfmake licence](https://github.com/bpampuch/pdfmake/blob/master/LICENSE) · [Puppeteer licence](https://github.com/puppeteer/puppeteer/blob/main/LICENSE) |
+| 2 — L2 Maintenance | One or more projects are abandoned. | Checked official release pages and package manifests on 10 Dec 2026. PDFKit 0.21.0, pdfmake 0.3.16 and Puppeteer 26.1.0 have recent releases. Release activity is not a guarantee of response quality or future support. | **Wrong** | [PDFKit releases](https://github.com/foliojs/pdfkit/releases) · [pdfmake releases](https://github.com/bpampuch/pdfmake/releases) · [Puppeteer releases](https://github.com/puppeteer/puppeteer/releases) |
+| 3 — L3 Package size / language issue signals | The npm wrapper size represents deployment size; Puppeteer is tiny. | npm unpacked package metadata checked 10 Dec 2026: PDFKit ~4.83 MB; pdfmake ~12.11 MB; Puppeteer wrapper ~43 KB; puppeteer-core ~6.61 MB. Browser/OS libraries and full dependency tree excluded. Separately, targeted GitHub searches for Gujarati and Hindi/Devanagari returned PDFKit 0/2, pdfmake 1/5 and Puppeteer 1/3 query matches. Counts are query-dependent, not defect rates. | **Wrong** (size assertion). Language issue evidence is a caution, not a support verdict. | [PDFKit npm](https://www.npmjs.com/package/pdfkit) · [pdfmake npm](https://www.npmjs.com/package/pdfmake) · [Puppeteer npm](https://www.npmjs.com/package/puppeteer) · [PDFKit #1140](https://github.com/foliojs/pdfkit/issues/1140) · [pdfmake #643](https://github.com/bpampuch/pdfmake/issues/643), [#2804](https://github.com/bpampuch/pdfmake/issues/2804) · [Puppeteer #3668](https://github.com/puppeteer/puppeteer/issues/3668) |
+| 4 — L5 Server cost | Puppeteer and puppeteer-core both install a browser, with no material install cost. | Read official installation/configuration docs on 10 Dec 2026. `puppeteer` downloads Chrome for Testing (~282 MB Linux); `puppeteer-core` does not download/manage a browser. No cloud bill or production image measurement was performed. | **Wrong** | [Installation guide](https://pptr.dev/guides/installation) · [Configuration](https://pptr.dev/guides/configuration) |
+| 5 — Indic text | All three libraries reliably render every Gujarati/Hindi conjunct by default. | Ran three scripts with Noto Sans Gujarati/Devanagari for ક્ષમતા, જ્ઞાન, क्षत्रिय, प्रार्थना; PDFs visually checked in Preview. No defect observed in four strings. No native-speaker, exhaustive shaping, extraction or cross-viewer test. | **Partly correct** | [Test scripts](https://github.com/Anshi-0/pdf-library-comparison/tree/main/scripts) · [PDF screenshots](https://github.com/Anshi-0/pdf-library-comparison/tree/main/screenshots) · [PDFKit #1140](https://github.com/foliojs/pdfkit/issues/1140) |
+| 6 — Speed | Puppeteer is as fast as or faster than dedicated PDF libraries for this workload. | One Docker run: 300 sequential PDFs, zero errors each; PDFKit 21.89 s, pdfmake 23.70 s, Puppeteer 32.07 s. No repeated runs or concurrency. | **Wrong** | [Benchmark scripts](https://github.com/Anshi-0/pdf-library-comparison/tree/main/scripts) · [Benchmark reports](https://github.com/Anshi-0/pdf-library-comparison/tree/main/outputs/benchmarks) |
+| 7 — L7 API/dependencies | Puppeteer is necessarily simplest and dependency risk is negligible. | Compared API docs and official package manifests on 10 Dec 2026. Direct runtime dependencies: PDFKit 6, pdfmake 5 (including PDFKit), Puppeteer 6. Direct counts do not equal a full dependency/security audit; no developer-time study. | **Not verifiable** | [PDFKit package.json](https://github.com/foliojs/pdfkit/blob/master/package.json) · [pdfmake package.json](https://github.com/bpampuch/pdfmake/blob/master/package.json) · [Puppeteer package.json](https://github.com/puppeteer/puppeteer/blob/main/packages/puppeteer/package.json) |
 
-- **Verified:** Reliable evidence supports the claim.
-- **False:** Reliable evidence contradicts the claim.
-- **Partially true:** The claim is supported only under certain conditions or needs qualification.
-- **Unverified:** Available evidence is insufficient.
-- **Pending:** Practical testing or further research is still required.
+## Practical evidence and limitations
 
-## 4. Key findings
+- The three brief-specific scripts use real APIs and local Noto fonts: [PDFKit](../scripts/brief-test-pdfkit.js), [pdfmake](../scripts/brief-test-pdfmake.js), [Puppeteer](../scripts/brief-test-puppeteer.js).
+- Outputs are one-page A4 PDFs with three data rows and four sample strings. Visual checks are limited; they do not prove complex conjunct correctness.
+- Docker benchmark: Node 22.23.5 on ARM64 Linux, 1 GiB memory limit, 300 sequential invoices. This is not the required Node 20 or production x86/concurrent workload.
+- Node peak RSS: 104.64 MB / 107.45 MB / 118.68 MB (PDFKit/pdfmake/Puppeteer). Recorded cgroup peaks: 75.83 MiB / 71.97 MiB / 599.38 MiB. PDFKit/pdfmake cgroup readings are lower than Node RSS and therefore inconsistent. Do not use them for a memory ranking.
+- The exact 176.81 vs 176.89 MiB discrepancy belongs to an older run and is not used in the current brief's 21.89/23.70/32.07-second run. The current raw cgroup values above are separately qualified.
 
-1. The AI incorrectly identified pdfmake's licence as GPL-3.0. The official repository identifies MIT.
-2. The claim that PDFKit has been unmaintained since 2019 is contradicted by its recent release history.
-3. pdfmake is based on PDFKit, so the two libraries share an underlying PDF-generation dependency.
-4. Standard Puppeteer downloads a compatible Chrome browser during installation. This has implications for installation size and system resources.
-5. PDFKit and pdfmake support custom fonts, but custom font support alone does not prove correct Gujarati and Hindi text shaping.
-6. Puppeteer uses browser rendering to generate PDFs through its Page.pdf() API.
+## AI-use and chronology
 
-## 5. Remaining verification work
+The assignment says the initial table was Gemini-generated, but the original prompt/output is unavailable. The seven claims are therefore explicitly reconstructed. Copilot Chat assisted with the scripts; the code was reviewed and run. Claude critiqued a draft and identified weaknesses in memory interpretation, package-size comparisons, maintenance, Indic claims, benchmark interpretation and citations. Those limitations were retained or clarified in the revised brief; Claude did not execute tests. The five acceptance criteria were formalised retrospectively, not before initial research.
 
-The following tasks must be completed before making a final library recommendation:
-
-- Generate equivalent sample invoices using all three libraries.
-- Test Gujarati and Hindi text, including conjuncts and vowel marks.
-- Verify table, logo and QR code rendering.
-- Measure execution time and peak memory.
-- Test the target workload of 300 invoices within 10 minutes.
-- Compare output file sizes and generation errors.
-- Inspect the generated PDFs visually.
-
-## 6. Research limitations
-
-Release dates and versions are recorded as observed during the research session and should be checked again before final submission. Documentation-based findings do not replace practical performance and rendering tests.
-
-The final recommendation will be based on verified evidence and reproducible tests, not solely on AI-generated claims.
-
-## Practical Test 1: PDFKit
-
-- PDF generated successfully: Yes
-- Gujarati company name: Readable
-- Gujarati amount label: Spacing issue observed
-- Hindi company name: Readable
-- Hindi amount label: Vowel-mark positioning issue observed
-- Table: Rendered
-- Logo: Rendered
-- QR code: Rendered
-- Performance benchmark: Not yet conducted
-
-## Practical Test 2: pdfmake
-
-- PDF generated successfully: Yes
-- Gujarati company name: Readable
-- Gujarati amount label: Visually readable
-- Hindi company name: Readable
-- Hindi amount label: Visually readable
-- Table: Rendered
-- Logo: Rendered (text-based logo)
-- QR code: Rendered
-- Performance benchmark: Not yet conducted
-- Notes: Visual inspection showed readable Indic text. Further testing with more complex conjuncts and larger invoice batches is required.
-
-## Practical Test 3: Puppeteer
-
-- PDF generated successfully: Yes
-- Gujarati company name: Readable
-- Gujarati amount label: Readable
-- Hindi company name: Readable
-- Hindi amount label: Visually readable
-- Table: Rendered
-- Logo: Rendered
-- QR code: Rendered
-- Chrome browser: Required separate installation after initial launch failure
-- Performance benchmark: Not yet conducted
-- Notes: Chrome was installed using the Puppeteer browser installation command. Visual inspection showed readable Gujarati and Hindi text.
-
-## Performance Benchmark 1: PDFKit
-
-- Invoices requested: 300
-- Invoices generated: 300
-- Errors: 0
-- Total generation time: 15.32 seconds
-- Average time per invoice: 0.0511 seconds
-- Total PDF output size: 2.88 MB
-- Baseline Node.js RSS: 57.95 MB
-- Peak Node.js RSS: 199.98 MB
-- Target completion time: 600 seconds
-- Target achieved: Yes
-- Result: Passed
-
-## Performance Benchmark — pdfmake
-
-- Invoices requested: 300
-- Invoices generated: 300
-- Errors: 0
-- Total generation time: 17.59 seconds
-- Average generation time: 0.0586 seconds per invoice
-- Total PDF output size: 3.87 MB
-- Baseline Node RSS: 59.81 MB
-- Peak Node RSS: 212.69 MB
-- Target: 300 invoices within 600 seconds
-- Result: Passed
-- Benchmark report: outputs/benchmarks/pdfmake/benchmark-report.json
-
-Notes:
-- pdfmake generated all 300 invoices successfully.
-- URL access policy and local access policy warnings appeared.
-- These warnings did not prevent successful PDF generation.
-- Memory figures measure Node process RSS, not total system or application memory.
-
-## Performance Benchmark — Puppeteer
-
-- Invoices requested: 300
-- Invoices generated: 300
-- Errors: 0
-- Total generation time: 36.90 seconds
-- Average generation time: 0.123 seconds per invoice
-- Total PDF output size: 26.58 MB
-- Baseline Node RSS: 83.55 MB
-- Peak Node RSS: 117.75 MB
-- Target: 300 invoices within 600 seconds
-- Result: Passed
-- Benchmark report: outputs/benchmarks/puppeteer/benchmark-report.json
-
-Notes:
-- Puppeteer generated all 300 invoices successfully.
-- Puppeteer uses a separate Chrome process.
-- RSS measurements cover the Node process only and do not include Chrome's memory.
-- Total application memory usage must be measured separately before making a production memory-limit decision.
-
-## Visual PDF Quality Evaluation
-
-All three libraries were visually checked using their generated sample invoices.
-
-| Quality check | PDFKit | pdfmake | Puppeteer |
-|---|---|---|---|
-| Gujarati text readability | Pass | Pass | Pass |
-| Hindi text readability | Pass | Pass | Pass |
-| Table alignment | Pass | Pass | Pass |
-| Logo visibility and position | Pass | Pass | Pass |
-| QR code visibility | Pass | Pass | Pass |
-
-Notes:
-- All three generated sample invoices were visually inspected.
-- Gujarati and Hindi text appeared readable.
-- Tables, logos, and QR codes appeared correctly positioned.
-- This is a practical sample test, not exhaustive testing of all Indic conjuncts, glyph combinations, or font edge cases.
-
-## Server Memory Requirement
-
-- Required server memory limit: 1 GB total.
-- The limit applies to the complete application and its child processes.
-- Node.js RSS alone is not sufficient to verify compliance.
-- Puppeteer's Chrome process must be included in memory measurements.
-- Current benchmark results do not conclusively prove compliance with the 1 GB limit.
-- A full process-tree memory test on a representative server environment is still required.
-
-
-## Final Docker 1 GB Memory Benchmark
-
-Environment:
-- Docker Linux container, ARM64
-- Node.js v22.23.5
-- Memory limit: 1 GB (1073741824 bytes)
-- Memory and swap limit: 1 GB
-- 300 invoices generated sequentially per test
-- Whole-container peak measured using cgroup v2 memory.peak
-
-| Metric | PDFKit | pdfmake | Puppeteer |
-|---|---:|---:|---:|
-| Invoices generated | 300 | 300 | 300 |
-| Errors | 0 | 0 | 0 |
-| Generation time | 22.12 s | 24.08 s | 32.75 s |
-| Total PDF size | 2.88 MB | 3.87 MB | 17.63 MB |
-| Node.js peak RSS | 107.30 MB | 110.86 MB | 113.60 MB |
-| Container peak memory | 67.60 MiB | 176.89 MiB | 743.05 MiB |
-| 10-minute target | Pass | Pass | Pass |
-| 1 GB container limit | Pass | Pass | Pass |
-
-Conclusion:
-All three libraries generated 300 invoices within the 10-minute target and stayed within the 1 GB container limit.
-
-PDFKit was the strongest candidate in this benchmark because it had the shortest generation time, smallest total PDF size, and lowest measured container peak memory.
-
-Puppeteer passed but used substantially more memory because Chrome runs as a separate browser process.
-
-Limitations:
-- Tests were performed on ARM64 Linux using Node.js 22.23.5.
-- The earlier Mac benchmarks used Node.js 22.17.0.
-- Tests used sequential invoice generation, not concurrent production traffic.
-- Results do not establish memory usage for a complete production application under real-world load.
-- Puppeteer was run with --no-sandbox for this isolated Docker benchmark; this should not be treated as a production security recommendation.
+For the dated Indic issue search and direct dependency manifest detail, see [verification addendum](verification-addendum-L3-L5-L7.md).
