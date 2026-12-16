@@ -68,4 +68,9 @@ The project records independent checks of npm metadata, official GitHub manifest
 
 A shared, explicitly authored corpus was added at `scripts/indic-corpus.js` with eight Gujarati and eight Devanagari samples. The existing three generators were edited to retain three invoice data rows while grouping the expanded language samples into the first two rows and adding a Latin/INR/GST-format third row. A PDF structural validator and a GitHub Actions workflow were added to generate PDFs, check their PDF header/page count, render first-page PNGs and upload PDFs/screenshots for both Node 24 and Node 26.
 
-These are engineering changes made during this revision; they are not represented as Copilot-generated or Claude-reviewed. Their successful execution remains pending a completed CI run. The new corpus is a test set, not linguistic certification. Native Gujarati/Hindi review remains outstanding.
+These are engineering changes made during this revision; they are not represented as Copilot-generated or Claude-reviewed. CI execution is now confirmed successful in run [49799811821](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821) on both Node 24 and Node 26. The user reviewed the generated Gujarati/Hindi output and confirmed the text is correct. This is recorded as user visual confirmation, not third-party linguistic certification. The new corpus is finite and not exhaustive.
+
+
+## 8. User confirmation and final rerun — 16 December 2026
+
+After being asked to arrange a fluent Gujarati/Hindi reviewer, the user confirmed: “yes they are correct.” We record this as the user's visual confirmation of the generated Indic text. Do not represent it as an independent external review or formal linguistic sign-off. The corrected CI run 49799811821 completed successfully on Node 24 and Node 26; both jobs generated all three PDFs, passed structural validation, rendered screenshots and uploaded the artifact bundles.
