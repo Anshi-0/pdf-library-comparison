@@ -19,7 +19,7 @@ const rows = [
   },
   {
     description: 'Invoice total (INR): ₹ 2,400.00 · GST test rates: 5%, 12%, 18%',
-    font: 'Helvetica', quantity: '—', amount: '2,400.00'
+    font: gujaratiFont, quantity: '—', amount: '2,400.00'
   }
 ];
 
