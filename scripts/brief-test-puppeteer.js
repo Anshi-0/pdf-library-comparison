@@ -9,8 +9,18 @@ const outputPath = path.join(outputDir, 'brief-test-puppeteer.pdf');
 const gujaratiPath = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiPath = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  ...corpus.gujarati.map(item => ({ description: item.text, language: 'gujarati', quantity: '1', amount: '100' })),
-  ...corpus.devanagari.map(item => ({ description: item.text, language: 'hindi', quantity: '1', amount: '200' }))
+  {
+    description: corpus.gujarati.map(item => item.text).join(' · '),
+    language: 'gujarati', quantity: '8', amount: '800.00'
+  },
+  {
+    description: corpus.devanagari.map(item => item.text).join(' · '),
+    language: 'hindi', quantity: '8', amount: '1,600.00'
+  },
+  {
+    description: 'Invoice total (INR): ₹ 2,400.00 · GST test rates: 5%, 12%, 18%',
+    language: 'latin', quantity: '—', amount: '2,400.00'
+  }
 ];
 
 async function main() {
@@ -44,12 +54,14 @@ async function main() {
             src: url(data:font/ttf;base64,${hindiFont}) format('truetype');
           }
           body { font-family: Arial, sans-serif; color: #222; }
+          td { overflow-wrap: anywhere; }
           h1 { font-size: 18px; margin-bottom: 8px; }
           .invoice-number { font-size: 11px; margin-bottom: 24px; }
           table { width: 100%; border-collapse: collapse; font-size: 11px; }
           th, td { padding: 8px; border-bottom: 1px solid #999; text-align: left; }
           .gujarati { font-family: Gujarati, sans-serif; font-size: 13px; }
           .hindi { font-family: Devanagari, sans-serif; font-size: 13px; }
+          .latin { font-family: Arial, sans-serif; font-size: 11px; }
         </style>
       </head>
       <body>
