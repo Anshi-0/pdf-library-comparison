@@ -62,3 +62,10 @@ The project records independent checks of npm metadata, official GitHub manifest
 - Memory instrumentation is inconsistent for PDFKit/pdfmake; no comparative memory pass is claimed.
 - The four-string visual check is not exhaustive Indic shaping validation.
 - No AI-generated claim was treated as evidence without a source or a recorded test.
+
+
+## 6. 16 December 2026 — expanded test corpus and automated validation
+
+A shared, explicitly authored corpus was added at `scripts/indic-corpus.js` with eight Gujarati and eight Devanagari samples. The existing three generators were edited to retain three invoice data rows while grouping the expanded language samples into the first two rows and adding a Latin/INR/GST-format third row. A PDF structural validator and a GitHub Actions workflow were added to generate PDFs, check their PDF header/page count, render first-page PNGs and upload PDFs/screenshots for both Node 24 and Node 26.
+
+These are engineering changes made during this revision; they are not represented as Copilot-generated or Claude-reviewed. Their successful execution remains pending a completed CI run. The new corpus is a test set, not linguistic certification. Native Gujarati/Hindi review remains outstanding.
