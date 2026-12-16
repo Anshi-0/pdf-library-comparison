@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const corpus = require('./indic-corpus');
 
 const root = path.join(__dirname, '..');
 const outputDir = path.join(root, 'outputs');
@@ -8,14 +9,8 @@ const outputPath = path.join(outputDir, 'brief-test-puppeteer.pdf');
 const gujaratiPath = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiPath = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  { description: 'ક્ષમતા', language: 'gujarati', quantity: '2', amount: '1200' },
-  { description: 'જ્ઞાન', language: 'gujarati', quantity: '1', amount: '850' },
-  {
-    description: 'क्षत्रिय / प्रार्थना',
-    language: 'hindi',
-    quantity: '3',
-    amount: '500'
-  }
+  ...corpus.gujarati.map(item => ({ description: item.text, language: 'gujarati', quantity: '1', amount: '100' })),
+  ...corpus.devanagari.map(item => ({ description: item.text, language: 'hindi', quantity: '1', amount: '200' }))
 ];
 
 async function main() {
