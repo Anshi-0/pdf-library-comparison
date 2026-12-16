@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const PDFDocument = require('pdfkit');
+const corpus = require('./indic-corpus');
 
 const root = path.join(__dirname, '..');
 const outputDir = path.join(root, 'outputs');
@@ -8,14 +9,12 @@ const outputPath = path.join(outputDir, 'brief-test-pdfkit.pdf');
 const gujaratiFont = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiFont = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  { description: 'ક્ષમતા', font: gujaratiFont, quantity: '2', amount: '1200' },
-  { description: 'જ્ઞાન', font: gujaratiFont, quantity: '1', amount: '850' },
-  {
-    description: 'क्षत्रिय / प्रार्थना',
-    font: hindiFont,
-    quantity: '3',
-    amount: '500'
-  }
+  ...corpus.gujarati.map((item, index) => ({
+    description: item.text, font: gujaratiFont, quantity: '1', amount: String(100 + index)
+  })),
+  ...corpus.devanagari.map((item, index) => ({
+    description: item.text, font: hindiFont, quantity: '1', amount: String(200 + index)
+  }))
 ];
 
 async function main() {
@@ -47,7 +46,7 @@ async function main() {
   doc.moveTo(50, tableTop + 22).lineTo(545, tableTop + 22).stroke();
 
   rows.forEach((row, index) => {
-    const y = tableTop + 34 + index * 38;
+    const y = tableTop + 30 + index * 27;
     doc.font(row.font).fontSize(13).text(row.description, x[0], y);
     doc.font('Helvetica').fontSize(11);
     doc.text(row.quantity, x[1], y);
