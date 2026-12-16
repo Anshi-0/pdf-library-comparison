@@ -1,9 +1,9 @@
 # Research brief: PDFKit vs pdfmake vs Puppeteer for a Surat invoicing app
 
-**Evidence checked:** 10 December 2026 · **Target:** Node.js 20, 1 GiB RAM, 300 invoices in 10 minutes  
+**Initial evidence checked:** 10 December 2026 · **Supplemental test/maintenance design:** 16 December 2026 · **Original target:** Node.js 20 (proposed runtime change pending founder approval), 1 GiB RAM, 300 invoices in 10 minutes  
 **Application:** Closed-source invoicing software for Surat businesses; Gujarati/Hindi, A4 invoices, item tables, logo, QR code and INR currency display.
 
-## Evidence pack\n\nThe [submission evidence index](DELIVERABLES.md) provides direct links to the three source scripts, their generated PDFs, screenshots, Noto font files, benchmark records, fact-check log and AI-use log. Review the actual files before relying on the visual verdict.\n\n## Scope and claim provenance
+## Evidence pack\n\nThe [submission evidence index](DELIVERABLES.md) provides direct links to the three source scripts, generated PDFs, screenshots, Noto font files, benchmark records, fact-check log and AI-use log. The source scripts have since been expanded to a shared 16-sample Indic corpus while retaining three invoice data rows. New outputs are not yet verified; inspect the CI artifacts before treating this expanded test as run evidence.\n\n## Scope and claim provenance
 
 The assignment identifies the starting comparison as Gemini-generated, but the original Gemini prompt/table was not preserved in the accessible project files. The seven AI claims below are therefore reconstructed from the required comparison dimensions—not quoted or attributed verbatim to Gemini. Verdicts apply to the claim as written. Each check is dated 10 December 2026.
 
@@ -13,8 +13,8 @@ These criteria convert the founder's requirements into testable gates. **They we
 
 | # | Pass condition | Evidence and status |
 |---|---|---|
-| 1. Runtime | All libraries install and run on the target Node.js 20 version. | **Not demonstrated.** Docker tests used Node 22.23.5; locked Puppeteer 26.0.0 requires Node >=22.12.0. |
-| 2. Indic text | Gujarati and Devanagari strings, including conjuncts/matras, render correctly with embedded Noto fonts. | **Partial.** Four strings were visually checked; no native-speaker or exhaustive conjunct validation. |
+| 1. Runtime | All libraries install and run on the approved supported Node.js LTS version; original Node 20 target is explicitly resolved with the founder. | **Not demonstrated on the original Node 20 target.** Historical Docker tests used Node 22.23.5. Current lock uses Puppeteer 26.0.0 (Node >=22.12.0). Proposed app runtime is Node >=24; CI for Node 24/26 is configured but has not yet supplied a successful run. |
+| 2. Indic text | Gujarati and Devanagari strings, including conjuncts/matras, render correctly with embedded Noto fonts. | **Partial.** Historical four-string visual check only. An expanded 16-sample corpus has been authored; its generated outputs and native-speaker review remain pending. |
 | 3. Invoice fidelity | A4, three-row table, actual logo, QR code and INR formatting are correct in each PDF. | **Partial.** Brief scripts verify A4 and three rows; they do not prove production logo/QR/INR acceptance. |
 | 4. Throughput | 300 PDFs complete within 600 seconds with zero errors. | **Pass in one sequential Docker run:** PDFKit 21.89 s; pdfmake 23.70 s; Puppeteer 32.07 s; 300/300 each. |
 | 5. Memory | Whole application and child processes stay below 1 GiB; a sub-600 MiB target is measured reliably. | **Not conclusively verified.** 1 GiB containers completed, but PDFKit/pdfmake cgroup readings were lower than Node RSS. Puppeteer cgroup peak was 599.38 MiB in one run only. |
