@@ -11,7 +11,9 @@
     "benchmark:pdfmake": "node scripts/benchmark-pdfmake.js",
     "benchmark:puppeteer": "node scripts/benchmark-puppeteer.js",
     "audit:outputs": "node scripts/audit-benchmark-outputs.js",
-    "test": "npm run audit:outputs"
+    "test": "npm run audit:outputs",
+    "validate:samples": "node scripts/validate-sample-pdfs.js",
+    "test:samples": "npm run sample:all && npm run validate:samples"
   },
   "keywords": [],
   "author": "",
