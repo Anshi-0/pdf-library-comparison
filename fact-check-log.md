@@ -45,3 +45,10 @@ The shared corpus in `scripts/indic-corpus.js` now contains eight Gujarati sampl
 The expanded corpus includes conjunct samples such as Gujarati ક્ષ, જ્ઞ, ત્ર, શ્ર, પ્ર, ક્ર, સ્ત્ર and Devanagari क्ष, ज्ञ, त्र, श्र, प्र, स्त्र, क्त/ष्ट, along with vowel-sign sequences. It is not exhaustive and does not establish language correctness without an independent reader.
 
 The current package metadata proposes Node >=24 and CI is configured for Node 24 and 26. This is a proposed change from the original Node 20 brief; founder approval is required before treating the runtime requirement as amended. Node 20 is end-of-life, and the locked Puppeteer 26 dependency requires Node >=22.12.0. No CI pass is claimed until a workflow run completes successfully.
+
+
+## 16 December 2026 — user visual confirmation of expanded Indic output
+
+The user reviewed the generated Gujarati and Hindi PDF text and confirmed in chat: “yes they are correct.” This is recorded as user-provided visual confirmation of the expanded sample outputs, not as a separately commissioned native-speaker certification. The corpus is finite and does not establish correctness for every Gujarati/Hindi conjunct, font, PDF viewer or production invoice. The corrected PDFKit rupee-font change was also regenerated successfully in CI.
+
+**Reproduction evidence:** [CI run 49799811821](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821) completed successfully on Node 24 and Node 26. Both matrix jobs ran `npm ci`, generated the three PDFs, passed the PDF validator, rendered first-page screenshots and uploaded artifacts. [Node 24 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/17000061394) · [Node 26 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/16998972819).
