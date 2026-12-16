@@ -1,0 +1,102 @@
+# Submission evidence index
+
+**Purpose:** One reviewer-facing entry point for the research brief, runnable tests, generated outputs, screenshots and verification records.  
+**Evidence status:** Existing repository artefacts are linked below. A link means the file is present in this repository; it does not mean every production acceptance test has passed.
+
+## 1. Main submission documents
+
+- [Research brief — seven-row fact-check, five criteria and recommendation](research-brief-submission.md)
+- [Recommendation memo — decision against the five criteria](recommendation-memo-submission.md)
+- [L3/L5/L7 verification addendum](verification-addendum-L3-L5-L7.md)
+- [Dated fact-check log](../fact-check-log.md)
+- [AI-use log and model limitations](../ai-use-log.md)
+- [Benchmark methodology](../docs/benchmark-methodology.md)
+
+## 2. Three brief-test scripts (source code)
+
+These are the three minimal generators for the assignment's four Indic sample strings and three-row invoice table:
+
+- [PDFKit — scripts/brief-test-pdfkit.js](../scripts/brief-test-pdfkit.js)
+- [pdfmake — scripts/brief-test-pdfmake.js](../scripts/brief-test-pdfmake.js)
+- [Puppeteer — scripts/brief-test-puppeteer.js](../scripts/brief-test-puppeteer.js)
+
+Related 300-invoice benchmark scripts:
+- [PDFKit benchmark](../scripts/benchmark-pdfkit.js)
+- [pdfmake benchmark](../scripts/benchmark-pdfmake.js)
+- [Puppeteer benchmark](../scripts/benchmark-puppeteer.js)
+- [Output audit utility](../scripts/audit-benchmark-outputs.js)
+- [Docker benchmark runner](../scripts/run-docker-benchmarks.sh)
+
+## 3. Generated brief-test PDFs
+
+- [PDFKit sample PDF](../outputs/brief-test-pdfkit.pdf)
+- [pdfmake sample PDF](../outputs/brief-test-pdfmake.pdf)
+- [Puppeteer sample PDF](../outputs/brief-test-puppeteer.pdf)
+
+Each brief-test script is documented as generating a one-page A4 PDF with three data rows. The test strings are Gujarati **ક્ષમતા**, **જ્ઞાન**, and Hindi **क्षत्रिय**, **प्रार्थना**. These four strings are a limited spot-check, not a comprehensive Indic shaping corpus.
+
+## 4. Screenshots of rendered output and AI assistance
+
+**Brief-test PDF screenshots (captured from the generated PDFs):**
+- [PDFKit brief-test screenshot](../screenshots/brief-pdfkit.png)
+- [pdfmake brief-test screenshot](../screenshots/brief-pdfmake.png)
+- [Puppeteer brief-test screenshot](../screenshots/brief-puppeteer.png)
+
+**Additional Indic/invoice screenshots already in the repository:**
+- [PDFKit Indic screenshot](../screenshots/indic-pdfkit.png)
+- [pdfmake Indic screenshot](../screenshots/indic-pdfmake.png)
+- [Puppeteer Indic screenshot](../screenshots/indic-puppeteer.png)
+- [PDFKit invoice screenshot](../screenshots/pdfkit-invoice.png)
+- [pdfmake invoice screenshot](../screenshots/pdfmake-invoice.png)
+- [Puppeteer invoice screenshot](../screenshots/puppeteer-invoice.png)
+
+**Copilot Chat evidence:**
+- [Copilot prompt screenshot](../screenshots/copilot-prompt.png)
+- [Copilot response screenshot](../screenshots/copilot-response.png)
+
+See [screenshots README](../screenshots/README.md) for the evidence description and limitations. Do not infer that these screenshots prove native-speaker approval or exhaustive conjunct correctness.
+
+## 5. Fonts and font licences
+
+- [Noto Sans Gujarati TTF](../fonts/NotoSansGujarati.ttf) · [OFL notice](../fonts/NotoSansGujarati-OFL.txt)
+- [Noto Sans Devanagari TTF](../fonts/NotoSansDevanagari.ttf) · [OFL notice](../fonts/NotoSansDevanagari-OFL.txt)
+
+## 6. Benchmark records
+
+- [Current Docker benchmark reports and cgroup captures](../outputs/benchmarks/)
+- [Historical benchmark records](../outputs/historical-results/)
+- [Archived extra runs](../outputs/extra-run-archive/)
+
+The current brief quotes the 21.89 s / 23.70 s / 32.07 s run. Do not mix these with the historical 22.12 s / 24.08 s / 32.75 s run or the older 176.81/176.89 MiB memory note. The older discrepancy is not resolved by selecting one number; see the research brief and fact-check log.
+
+## 7. How to reproduce
+
+From the repository root, with the documented Node/npm and browser dependencies installed:
+
+```bash
+npm ci
+npm run sample:pdfkit
+npm run sample:pdfmake
+npm run sample:puppeteer
+```
+
+Run the 300-invoice benchmarks and output audit:
+
+```bash
+npm run benchmark:pdfkit
+npm run benchmark:pdfmake
+npm run benchmark:puppeteer
+npm run audit:outputs
+```
+
+The existing locked Puppeteer version requires Node >=22.12.0. The founder's target is Node 20; the current benchmark is therefore not evidence that all three libraries meet the target runtime. See the root README before reproducing.
+
+## 8. What remains unproven
+
+- The original Gemini table/prompt was not retained; the seven claims are explicitly reconstructed.
+- Five acceptance criteria were formalised retrospectively, not preregistered.
+- The four-string Indic spot-check does not test a broad conjunct/matra corpus and has no native-speaker sign-off.
+- The brief-test PDFs do not establish production GST invoice compliance, real logo/QR payload correctness or complete INR/tax rounding.
+- No production x86_64/Node 20/concurrent-load benchmark has been completed.
+- PDFKit/pdfmake cgroup memory readings conflict with Node RSS; no comparative memory ranking is claimed.
+- Direct dependency counts are not a transitive SBOM or security audit.
