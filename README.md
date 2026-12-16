@@ -2,7 +2,7 @@
 
 A reproducible comparison of three Node.js approaches for generating invoices containing Gujarati and Hindi text, tables, a logo, and a QR code.
 
-## Reviewer-facing submission bundle\n\nStart with the [submission evidence index](submission/DELIVERABLES.md). It links the seven-row fact-check, three runnable brief-test scripts, generated PDFs, actual screenshots, Noto fonts, AI-use log and benchmark records.\n\n## Project status
+## Reviewer-facing submission bundle\n\nStart with the [submission evidence index](submission/DELIVERABLES.md). It links the seven-row fact-check, three runnable brief-test scripts, generated PDFs, actual screenshots, Noto fonts, AI-use log and benchmark records.\n\n## Latest sample-test execution\n\nThe expanded shared Indic corpus was generated successfully on GitHub Actions under Node 24 and Node 26 on 16 Dec 2026. Each run produced three PDFs, passed the structural validator and uploaded first-page PNG previews. Download: [Node 24 artifacts](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17000605324) · [Node 26 artifacts](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17001075415). See [CI execution evidence](submission/sample-pdf-ci-evidence-2026-12-16.md). This is a structural/automated run pass, not native-speaker Indic sign-off.\n\n## Project status
 
 This repository contains the three sample generators, three 300-invoice benchmark scripts, Noto Gujarati and Devanagari font files, sample PDFs, and benchmark JSON reports.
 
