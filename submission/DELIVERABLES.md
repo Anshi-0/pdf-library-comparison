@@ -80,6 +80,8 @@ npm ci
 npm run sample:pdfkit
 npm run sample:pdfmake
 npm run sample:puppeteer
+# Generate and structurally validate all three PDFs
+npm run test:samples
 ```
 
 Run the 300-invoice benchmarks and output audit:
@@ -97,8 +99,16 @@ The existing locked Puppeteer version requires Node >=22.12.0. The founder's tar
 
 - The original Gemini table/prompt was not retained; the seven claims are explicitly reconstructed.
 - Five acceptance criteria were formalised retrospectively, not preregistered.
-- The four-string Indic spot-check does not test a broad conjunct/matra corpus and has no native-speaker sign-off.
+- The expanded 16-sample Indic corpus was generated in CI and visually confirmed by the user. This is not independent third-party language certification or an exhaustive script corpus.
 - The brief-test PDFs do not establish production GST invoice compliance, real logo/QR payload correctness or complete INR/tax rounding.
-- No production x86_64/Node 20/concurrent-load benchmark has been completed.
+- No production x86_64 or concurrent-load benchmark has been completed. The project proposes Node 24/26 instead of the original EOL Node 20 requirement; founder approval of that change is still needed.
 - PDFKit/pdfmake cgroup memory readings conflict with Node RSS; no comparative memory ranking is claimed.
 - Direct dependency counts are not a transitive SBOM or security audit.
+
+
+## 10. Corrected expanded Indic CI artifacts and user confirmation
+
+- [Successful corrected run 49799811821](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821) — Node 24 and 26 both passed.
+- [Node 24 PDFs and screenshots](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/17000061394)
+- [Node 26 PDFs and screenshots](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/16998972819)
+- The user confirmed the Gujarati/Hindi text is correct. This is user visual confirmation and is not described as an independent external linguistic audit.
