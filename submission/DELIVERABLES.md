@@ -9,6 +9,7 @@
 - [Recommendation memo — decision against the five criteria](recommendation-memo-submission.md)
 - [L3/L5/L7 verification addendum](verification-addendum-L3-L5-L7.md)
 - [Dated maintenance audit — releases, commits and open issue counts (16 Dec 2026)](maintenance-audit-2026-12-16.md)
+- [Automated sample-PDF execution record — Node 24 and 26](sample-pdf-ci-evidence-2026-12-16.md)
 - [Dated fact-check log](../fact-check-log.md)
 - [AI-use log and model limitations](../ai-use-log.md)
 - [Benchmark methodology](../docs/benchmark-methodology.md)
@@ -28,7 +29,7 @@ Related 300-invoice benchmark scripts:
 - [Output audit utility](../scripts/audit-benchmark-outputs.js)
 - [Docker benchmark runner](../scripts/run-docker-benchmarks.sh)
 
-## 3. Generated brief-test PDFs
+## 3. Latest generated PDFs and screenshots (CI artifacts)\n\nThe expanded corpus was generated successfully on Node 24 and Node 26. Download the actual six-file bundles (three PDFs and three first-page PNGs each): [Node 24 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17000605324) · [Node 26 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17001075415). The CI run and limits are documented in [sample-PDF CI evidence](sample-pdf-ci-evidence-2026-12-16.md).\n\n## 4. Previously committed generated PDFs
 
 - [PDFKit sample PDF](../outputs/brief-test-pdfkit.pdf)
 - [pdfmake sample PDF](../outputs/brief-test-pdfmake.pdf)
@@ -36,7 +37,7 @@ Related 300-invoice benchmark scripts:
 
 Each brief-test script is documented as generating a one-page A4 PDF with three data rows. The test strings are Gujarati **ક્ષમતા**, **જ્ઞાન**, and Hindi **क्षत्रिय**, **प्रार्थना**. These four strings are a limited spot-check, not a comprehensive Indic shaping corpus.
 
-## 4. Screenshots of rendered output and AI assistance
+## 5. Screenshots of rendered output and AI assistance
 
 **Brief-test PDF screenshots (captured from the generated PDFs):**
 - [PDFKit brief-test screenshot](../screenshots/brief-pdfkit.png)
@@ -57,12 +58,12 @@ Each brief-test script is documented as generating a one-page A4 PDF with three 
 
 See [screenshots README](../screenshots/README.md) for the evidence description and limitations. Do not infer that these screenshots prove native-speaker approval or exhaustive conjunct correctness.
 
-## 5. Fonts and font licences
+## 6. Fonts and font licences
 
 - [Noto Sans Gujarati TTF](../fonts/NotoSansGujarati.ttf) · [OFL notice](../fonts/NotoSansGujarati-OFL.txt)
 - [Noto Sans Devanagari TTF](../fonts/NotoSansDevanagari.ttf) · [OFL notice](../fonts/NotoSansDevanagari-OFL.txt)
 
-## 6. Benchmark records
+## 7. Benchmark records
 
 - [Current Docker benchmark reports and cgroup captures](../outputs/benchmarks/)
 - [Historical benchmark records](../outputs/historical-results/)
@@ -70,7 +71,7 @@ See [screenshots README](../screenshots/README.md) for the evidence description 
 
 The current brief quotes the 21.89 s / 23.70 s / 32.07 s run. Do not mix these with the historical 22.12 s / 24.08 s / 32.75 s run or the older 176.81/176.89 MiB memory note. The older discrepancy is not resolved by selecting one number; see the research brief and fact-check log.
 
-## 7. How to reproduce
+## 8. How to reproduce
 
 From the repository root, with the documented Node/npm and browser dependencies installed:
 
@@ -92,7 +93,7 @@ npm run audit:outputs
 
 The existing locked Puppeteer version requires Node >=22.12.0. The founder's target is Node 20; the current benchmark is therefore not evidence that all three libraries meet the target runtime. See the root README before reproducing.
 
-## 8. What remains unproven
+## 9. What remains unproven
 
 - The original Gemini table/prompt was not retained; the seven claims are explicitly reconstructed.
 - Five acceptance criteria were formalised retrospectively, not preregistered.
