@@ -11,9 +11,9 @@ The Docker benchmark and cgroup memory utilities have been run. Per-library benc
 ## Requirements and compatibility
 
 - Docker Desktop (for the 1 GiB container test)
-- Node.js **22.12.0 or newer** for the currently locked Puppeteer 26.0.0 package
+- Node.js **22.12.0 or newer** for the currently locked Puppeteer 26.0.0 package; CI validates Node 24 and 26
 - npm
-- The project brief originally listed Node.js 20. The current lockfile's Puppeteer package declares Node.js `>=22.12.0`, so the Node 20 target is **not currently satisfied**. Either formally update the runtime requirement or select a Puppeteer version compatible with Node 20 and rerun the tests. Do not claim Node 20 compatibility from the current results.
+- The project brief originally listed Node.js 20. Node 20 reached end of life on 30 April 2026. The locked Puppeteer 26.0.0 package requires Node.js `>=22.12.0`. The repository now formally changes its proposed runtime to supported LTS Node 24/26; this is a change to the founder's original constraint and requires approval. Do not claim compatibility with the original Node 20 requirement.
 - The Docker benchmark was recorded on Node.js 22.23.5, ARM64 Linux.
 
 ## Install
