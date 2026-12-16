@@ -9,12 +9,18 @@ const outputPath = path.join(outputDir, 'brief-test-pdfmake.pdf');
 const gujaratiFont = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiFont = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  ...corpus.gujarati.map((item, index) => ({
-    description: item.text, font: 'Gujarati', quantity: '1', amount: String(100 + index)
-  })),
-  ...corpus.devanagari.map((item, index) => ({
-    description: item.text, font: 'Devanagari', quantity: '1', amount: String(200 + index)
-  }))
+  {
+    description: corpus.gujarati.map(item => item.text).join(' · '),
+    font: 'Gujarati', quantity: '8', amount: '800.00'
+  },
+  {
+    description: corpus.devanagari.map(item => item.text).join(' · '),
+    font: 'Devanagari', quantity: '8', amount: '1,600.00'
+  },
+  {
+    description: 'Invoice total (INR): ₹ 2,400.00 · GST test rates: 5%, 12%, 18%',
+    font: 'Gujarati', quantity: '—', amount: '2,400.00'
+  }
 ];
 
 async function main() {
