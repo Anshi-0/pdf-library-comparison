@@ -187,6 +187,9 @@ async function main() {
 
   const report = {
     library: 'Puppeteer',
+    runtime: { node: process.version, platform: process.platform, arch: process.arch },
+    memoryScope: 'Node.js process RSS only; excludes browser child process unless separately measured by cgroup',
+    timingScope: 'Timed browser/page invoice-generation loop; browser startup occurs before timer',
     invoicesRequested: TOTAL,
     invoicesGenerated: generated,
     errors,
