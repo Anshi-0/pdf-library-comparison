@@ -4,8 +4,8 @@ const QRCode = require('qrcode');
 const fs = require('fs');
 const path = require('path');
 
-const TOTAL = 300;
-const OUTPUT_DIR = path.join(__dirname, '../outputs/benchmarks/puppeteer');
+const TOTAL = Number(process.env.TOTAL_INVOICES || 300);
+const OUTPUT_DIR = process.env.BENCHMARK_OUTPUT_DIR || path.join(__dirname, '../outputs/benchmarks/puppeteer');
 
 const gujaratiFont = fs.readFileSync(
   path.join(__dirname, '../fonts/NotoSansGujarati.ttf')
