@@ -4,11 +4,9 @@ const QRCode = require('qrcode');
 const fs = require('fs');
 const path = require('path');
 
-const TOTAL = 300;
+const TOTAL = Number(process.env.TOTAL_INVOICES || 300);
 
-const outputDir = path.join(
-  __dirname, '..', 'outputs', 'benchmarks', 'pdfmake'
-);
+const outputDir = process.env.BENCHMARK_OUTPUT_DIR || path.join(__dirname, '..', 'outputs', 'benchmarks', 'pdfmake');
 
 const gujaratiFont = path.join(
   __dirname, '..', 'fonts', 'NotoSansGujarati.ttf'
