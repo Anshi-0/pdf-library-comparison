@@ -1,6 +1,7 @@
 # Fact-check log — PDFKit, pdfmake and Puppeteer
 
-**Verification date for source checks:** 10 December 2026  
+**Initial verification date:** 10 December 2026  
+**Supplemental repository and maintenance checks:** 16 December 2026  
 **Scope:** Seven reconstructed candidate claims corresponding to the assignment's seven comparison rows. The original Gemini table was not retained, so these are not verbatim Gemini quotations.
 
 ## Verdict definitions
@@ -35,3 +36,12 @@
 The assignment says the initial table was Gemini-generated, but the original prompt/output is unavailable. The seven claims are therefore explicitly reconstructed. Copilot Chat assisted with the scripts; the code was reviewed and run. Claude critiqued a draft and identified weaknesses in memory interpretation, package-size comparisons, maintenance, Indic claims, benchmark interpretation and citations. Those limitations were retained or clarified in the revised brief; Claude did not execute tests. The five acceptance criteria were formalised retrospectively, not before initial research.
 
 For the dated Indic issue search and direct dependency manifest detail, see [verification addendum](verification-addendum-L3-L5-L7.md).
+
+
+## 16 December 2026 supplemental verification — expanded test design
+
+The shared corpus in `scripts/indic-corpus.js` now contains eight Gujarati samples and eight Devanagari samples. The three generators place the samples in three invoice data rows (Gujarati corpus row, Devanagari corpus row, and a Latin/INR/GST-format row), preserving the founder's original three-row table requirement. This is an expanded test **design** only until CI or a local run produces new PDFs and the actual output is visually inspected.
+
+The expanded corpus includes conjunct samples such as Gujarati ક્ષ, જ્ઞ, ત્ર, શ્ર, પ્ર, ક્ર, સ્ત્ર and Devanagari क्ष, ज्ञ, त्र, श्र, प्र, स्त्र, क्त/ष्ट, along with vowel-sign sequences. It is not exhaustive and does not establish language correctness without an independent reader.
+
+The current package metadata proposes Node >=24 and CI is configured for Node 24 and 26. This is a proposed change from the original Node 20 brief; founder approval is required before treating the runtime requirement as amended. Node 20 is end-of-life, and the locked Puppeteer 26 dependency requires Node >=22.12.0. No CI pass is claimed until a workflow run completes successfully.
