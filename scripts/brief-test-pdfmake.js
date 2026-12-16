@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const pdfmake = require('pdfmake');
+const corpus = require('./indic-corpus');
 
 const root = path.join(__dirname, '..');
 const outputDir = path.join(root, 'outputs');
@@ -8,14 +9,12 @@ const outputPath = path.join(outputDir, 'brief-test-pdfmake.pdf');
 const gujaratiFont = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiFont = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  { description: 'ક્ષમતા', font: 'Gujarati', quantity: '2', amount: '1200' },
-  { description: 'જ્ઞાન', font: 'Gujarati', quantity: '1', amount: '850' },
-  {
-    description: 'क्षत्रिय / प्रार्थना',
-    font: 'Devanagari',
-    quantity: '3',
-    amount: '500'
-  }
+  ...corpus.gujarati.map((item, index) => ({
+    description: item.text, font: 'Gujarati', quantity: '1', amount: String(100 + index)
+  })),
+  ...corpus.devanagari.map((item, index) => ({
+    description: item.text, font: 'Devanagari', quantity: '1', amount: String(200 + index)
+  }))
 ];
 
 async function main() {
