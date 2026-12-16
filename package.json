@@ -13,7 +13,9 @@
     "audit:outputs": "node scripts/audit-benchmark-outputs.js",
     "test": "npm run audit:outputs",
     "validate:samples": "node scripts/validate-sample-pdfs.js",
-    "test:samples": "npm run sample:all && npm run validate:samples"
+    "test:samples": "npm run sample:all && npm run validate:samples",
+    "benchmark:concurrency": "node scripts/run-concurrency-benchmarks.js",
+    "benchmark:concurrency:smoke": "TOTAL_INVOICES=30 CONCURRENCY_LEVELS=1,4 REPEATS=1 npm run benchmark:concurrency"
   },
   "keywords": [],
   "author": "",
