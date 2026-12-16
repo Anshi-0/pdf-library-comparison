@@ -3,7 +3,7 @@
 **Evidence checked:** 10 December 2026 · **Target:** Node.js 20, 1 GiB RAM, 300 invoices in 10 minutes  
 **Application:** Closed-source invoicing software for Surat businesses; Gujarati/Hindi, A4 invoices, item tables, logo, QR code and INR currency display.
 
-## Scope and claim provenance
+## Evidence pack\n\nThe [submission evidence index](DELIVERABLES.md) provides direct links to the three source scripts, their generated PDFs, screenshots, Noto font files, benchmark records, fact-check log and AI-use log. Review the actual files before relying on the visual verdict.\n\n## Scope and claim provenance
 
 The assignment identifies the starting comparison as Gemini-generated, but the original Gemini prompt/table was not preserved in the accessible project files. The seven AI claims below are therefore reconstructed from the required comparison dimensions—not quoted or attributed verbatim to Gemini. Verdicts apply to the claim as written. Each check is dated 10 December 2026.
 
