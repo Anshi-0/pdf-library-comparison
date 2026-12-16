@@ -2,7 +2,7 @@
 
 A reproducible comparison of three Node.js approaches for generating invoices containing Gujarati and Hindi text, tables, a logo, and a QR code.
 
-## Project status
+## Reviewer-facing submission bundle\n\nStart with the [submission evidence index](submission/DELIVERABLES.md). It links the seven-row fact-check, three runnable brief-test scripts, generated PDFs, actual screenshots, Noto fonts, AI-use log and benchmark records.\n\n## Project status
 
 This repository contains the three sample generators, three 300-invoice benchmark scripts, Noto Gujarati and Devanagari font files, sample PDFs, and benchmark JSON reports.
 
@@ -93,7 +93,7 @@ These values are copied from the uploaded reports and research notes and are ret
 | Reported cgroup peak | 67.60 MiB | 176.81 MiB* | 743.05 MiB |
 | 600-second target | Pass | Pass | Pass |
 
-`*` The research notes also contain 176.89 MiB for pdfmake. The exact conversion of 185,479,168 bytes is 176.81 MiB. Confirm the raw byte value from the original Docker run before final submission.
+`*` The research notes also contain 176.89 MiB for pdfmake. The source notes contain two conflicting values (176.81 and 176.89 MiB). The original raw Docker log/byte counter needed to reconcile them is not available in the submitted evidence. **This discrepancy is unresolved**; neither value is selected as authoritative, and this historical memory observation is excluded from the current-run memory comparison. Do not use it to rank libraries.
 
 ### Memory caveat
 
