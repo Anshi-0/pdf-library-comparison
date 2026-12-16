@@ -9,12 +9,18 @@ const outputPath = path.join(outputDir, 'brief-test-pdfkit.pdf');
 const gujaratiFont = path.join(root, 'fonts', 'NotoSansGujarati.ttf');
 const hindiFont = path.join(root, 'fonts', 'NotoSansDevanagari.ttf');
 const rows = [
-  ...corpus.gujarati.map((item, index) => ({
-    description: item.text, font: gujaratiFont, quantity: '1', amount: String(100 + index)
-  })),
-  ...corpus.devanagari.map((item, index) => ({
-    description: item.text, font: hindiFont, quantity: '1', amount: String(200 + index)
-  }))
+  {
+    description: corpus.gujarati.map(item => item.text).join(' · '),
+    font: gujaratiFont, quantity: '8', amount: '800.00'
+  },
+  {
+    description: corpus.devanagari.map(item => item.text).join(' · '),
+    font: hindiFont, quantity: '8', amount: '1,600.00'
+  },
+  {
+    description: 'Invoice total (INR): ₹ 2,400.00 · GST test rates: 5%, 12%, 18%',
+    font: 'Helvetica', quantity: '—', amount: '2,400.00'
+  }
 ];
 
 async function main() {
@@ -45,13 +51,17 @@ async function main() {
   doc.text('Amount', x[2], tableTop);
   doc.moveTo(50, tableTop + 22).lineTo(545, tableTop + 22).stroke();
 
-  rows.forEach((row, index) => {
-    const y = tableTop + 30 + index * 27;
-    doc.font(row.font).fontSize(13).text(row.description, x[0], y);
-    doc.font('Helvetica').fontSize(11);
+  let y = tableTop + 30;
+  rows.forEach(row => {
+    doc.font(row.font).fontSize(11);
+    const descriptionHeight = doc.heightOfString(row.description, { width: 285, lineGap: 2 });
+    doc.text(row.description, x[0], y, { width: 285, lineGap: 2 });
+    doc.font('Helvetica').fontSize(10);
     doc.text(row.quantity, x[1], y);
     doc.text(row.amount, x[2], y);
-    doc.moveTo(50, y + 26).lineTo(545, y + 26).stroke();
+    const rowHeight = Math.max(38, descriptionHeight + 12);
+    doc.moveTo(50, y + rowHeight).lineTo(545, y + rowHeight).stroke();
+    y += rowHeight + 8;
   });
 
   doc.end();
