@@ -8,6 +8,7 @@
 - [Research brief — seven-row fact-check, five criteria and recommendation](research-brief-submission.md)
 - [Recommendation memo — decision against the five criteria](recommendation-memo-submission.md)
 - [L3/L5/L7 verification addendum](verification-addendum-L3-L5-L7.md)
+- [Dated maintenance audit — releases, commits and open issue counts (16 Dec 2026)](maintenance-audit-2026-12-16.md)
 - [Dated fact-check log](../fact-check-log.md)
 - [AI-use log and model limitations](../ai-use-log.md)
 - [Benchmark methodology](../docs/benchmark-methodology.md)
