@@ -55,3 +55,20 @@ Claude reviewed the draft and flagged unsupported or weakly supported claims con
 6. Review complete dependency tree, advisories, licences and generate SBOM.
 
 **Decision:** pdfmake is the preferred next-stage functional prototype; PDFKit is the speed-focused fallback; Puppeteer is conditional on an HTML/CSS template requirement. No library has yet passed every founder criterion.
+
+
+## Commercial licence obligations and distribution checks
+
+The package-level licence labels are permissive, but the practical obligations differ:
+
+- **MIT (PDFKit and pdfmake):** when redistributing copies or substantial portions of the package, include the copyright and permission notice in the distributed copies or accompanying materials. Closed-source use is generally compatible with MIT; it does not remove notice obligations.
+- **Apache-2.0 (Puppeteer):** include a copy of the licence with redistributed copies; mark modified files with prominent change notices; retain relevant copyright, patent, trademark and attribution notices; and reproduce any applicable NOTICE attributions. Apache-2.0 also grants a contributor patent licence for patent claims necessarily infringed by that contributor's contribution, subject to the licence terms. That patent licence terminates if the licensee initiates specified patent litigation alleging the work or a contribution infringes. This is not a general patent clearance or warranty.
+- **All options:** review the complete resolved dependency tree, Chrome/Chromium distribution terms if bundled, font licences (the included Noto fonts are separately licensed under OFL), icons/logos/QR assets and any customer-supplied material. Generate an SBOM and preserve notices with the shipped application. This memo is not legal advice; have counsel review the actual distribution model.
+
+Primary source: [Apache License 2.0, sections 3–4](https://www.apache.org/licenses/LICENSE-2.0.html); [MIT licence text](https://opensource.org/license/mit).
+
+## Surat GST invoice content is a separate acceptance gate
+
+The sample PDFs are layout and text-rendering probes, not certified GST invoices. Before product release, build a rules-based invoice fixture and have the business's tax/accounting reviewer validate applicability and calculations. Rule 46 includes, as applicable, supplier name/address/GSTIN, a consecutive financial-year-unique invoice serial number, issue date, recipient details, HSN/SAC, description, quantity/unit, total and taxable values, tax rates and amounts, place of supply for inter-State supplies, delivery address where different, reverse-charge indication, and signature/digital-signature requirements. QR/IRN requirements apply to the notified e-invoice process and should not be assumed to be mandatory for every invoice. Confirm current applicability for the supplier's turnover/category and the actual transaction before implementing it.
+
+Primary references: [CBIC GST invoice rules](https://cbic-gst.gov.in/gst-invoice-rules.html) and [GST Council CGST Rules PDF, Rule 46](https://www.gstcouncil.gov.in/sites/default/files/2024-04/01062021-cgst-rules-2017-part-a-rules.pdf#page=55).
