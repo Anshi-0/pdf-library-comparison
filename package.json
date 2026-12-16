@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "sample:pdfkit": "node scripts/pdfkit-test.js",
-    "sample:pdfmake": "node scripts/pdfmake-test.js",
-    "sample:puppeteer": "node scripts/puppeteer-test.js",
+    "sample:pdfkit": "node scripts/brief-test-pdfkit.js",
+    "sample:pdfmake": "node scripts/brief-test-pdfmake.js",
+    "sample:puppeteer": "node scripts/brief-test-puppeteer.js",
     "sample:all": "npm run sample:pdfkit && npm run sample:pdfmake && npm run sample:puppeteer",
     "benchmark:pdfkit": "node scripts/benchmark-pdfkit.js",
     "benchmark:pdfmake": "node scripts/benchmark-pdfmake.js",
@@ -24,6 +24,6 @@
     "qrcode": "^1.5.4"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.0.0"
   }
 }
