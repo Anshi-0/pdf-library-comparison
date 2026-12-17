@@ -1,5 +1,5 @@
 
-FROM node:24-bookworm
+FROM node:20.19.0-bookworm
 
 WORKDIR /app
 
