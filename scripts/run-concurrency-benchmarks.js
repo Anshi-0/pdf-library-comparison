@@ -65,16 +65,16 @@ async function main() {
         const workers = await Promise.all(allocations.map((count, i) => runWorker(library, runId, i + 1, count)));
         const elapsedSeconds = Number(process.hrtime.bigint() - before) / 1e9;
         const cgroupAfterMB = readCgroupPeak();
-        const generated = workers.reduce((sum, w) => sum + (w.report?.invoicesGenerated || 0), 0);
-        const errors = workers.reduce((sum, w) => sum + (w.report?.errors || (w.exitCode === 0 ? 0 : 1)), 0);
+        const generated = workers.reduce((sum, w) => sum + (w.report?.invoicesGenerated ?? w.report?.generated ?? 0), 0);
+        const errors = workers.reduce((sum, w) => sum + (w.report?.errors ?? (w.exitCode === 0 ? 0 : 1)), 0);
         const report = {
           library, totalInvoices: TOTAL, concurrency, repeat, workers: workers.length,
           invoicesGenerated: generated, errors, elapsedSeconds: Number(elapsedSeconds.toFixed(3)),
           invoicesPerSecond: Number((generated / elapsedSeconds).toFixed(3)),
           targetSeconds: 600, targetMet: generated === TOTAL && errors === 0 && elapsedSeconds <= 600,
           runtime: { node: process.version, platform: process.platform, arch: process.arch, cpus: os.cpus().length },
-          memory: { scope: 'Per-worker Node RSS from worker reports; cgroup peak is whole-runner/container scope and may include unrelated processes', workerPeakRSSMB: workers.map(w => w.report?.peakRSSMB ?? null), cgroupPeakMB: cgroupAfterMB, cgroupPeakBeforeMB: cgroupBeforeMB },
-          workerResults: workers.map(w => ({ worker: w.worker, requested: w.invoicesRequested, generated: w.report?.invoicesGenerated ?? 0, errors: w.report?.errors ?? (w.exitCode === 0 ? 0 : 1), elapsedSeconds: Number(w.elapsedSeconds.toFixed(3)), peakRSSMB: w.report?.peakRSSMB ?? null, exitCode: w.exitCode, error: w.error }))
+          memory: { scope: 'Per-worker Node RSS from worker reports; cgroup peak is whole-container lifetime high-water mark; it is comparable only in a fresh, isolated container run', workerPeakRSSMB: workers.map(w => w.report?.peakRSSMB ?? null), cgroupPeakMB: cgroupAfterMB, cgroupPeakBeforeMB: cgroupBeforeMB },
+          workerResults: workers.map(w => ({ worker: w.worker, requested: w.invoicesRequested, generated: w.report?.invoicesGenerated ?? w.report?.generated ?? 0, errors: w.report?.errors ?? (w.exitCode === 0 ? 0 : 1), elapsedSeconds: Number(w.elapsedSeconds.toFixed(3)), peakRSSMB: w.report?.peakRSSMB ?? null, exitCode: w.exitCode, error: w.error }))
         };
         const out = path.join(RESULTS, library, runId);
         fs.mkdirSync(out, { recursive: true });
