@@ -1,160 +1,58 @@
 # PDF library benchmark: PDFKit vs pdfmake vs Puppeteer
 
-A reproducible comparison of three Node.js approaches for generating invoices containing Gujarati and Hindi text, tables, a logo, and a QR code.
+A reproducible comparison of Node.js PDF-generation approaches for Gujarati/Hindi invoices, tables, logos, QR codes and INR amounts.
 
-## Reviewer-facing submission bundle\n\nStart with the [submission evidence index](submission/DELIVERABLES.md). It links the seven-row fact-check, three runnable brief-test scripts, generated PDFs, actual screenshots, Noto fonts, AI-use log and benchmark records.\n\n## Latest sample-test execution\n\nThe expanded shared Indic corpus was generated successfully on GitHub Actions under Node 24 and Node 26 on 16 Dec 2026. Each run produced three PDFs, passed the structural validator and uploaded first-page PNG previews. Download: [Node 24 artifacts](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17000605324) · [Node 26 artifacts](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17001075415). See [CI execution evidence](submission/sample-pdf-ci-evidence-2026-12-16.md). This is a structural/automated run pass, not native-speaker Indic sign-off.\n\n## Project status
+## Reviewer entry point
 
-This repository contains the three sample generators, three 300-invoice benchmark scripts, Noto Gujarati and Devanagari font files, sample PDFs, and benchmark JSON reports.
+Start with [submission/DELIVERABLES.md](submission/DELIVERABLES.md). It links the research brief, seven-row fact-check, three scripts, PDFs, screenshots, AI-use log and benchmark evidence.
 
-The Docker benchmark and cgroup memory utilities have been run. Per-library benchmark reports and cgroup captures are in `outputs/benchmarks/`. The historical results table below is retained unchanged from the uploaded reports and research notes; it is not a replacement or summary of those separate run artifacts.
+## Runtime: original Node 20 requirement retained
 
-## Requirements and compatibility
+The founder's Node 20 requirement is retained. The project minimum is Node **20.19.0**. The lockfile pins PDFKit 0.21.0, pdfmake 0.3.16, Puppeteer 24.43.1 and qrcode 1.5.4. Puppeteer 24.43.1 and its matching puppeteer-core declare Node >=18; pdfmake 0.3.16 and the locked @noble crypto packages require Node >=20.19.0. The package manifest declares >=20.19.0. Node 20 is end-of-life, so this is assessment compatibility, not a long-term production recommendation without a security exception and migration plan.
 
-- Docker Desktop (for the 1 GiB container test)
-- Node.js **22.12.0 or newer** for the currently locked Puppeteer 26.0.0 package; CI validates Node 24 and 26
-- npm
-- The project brief originally listed Node.js 20. Node 20 reached end of life on 30 April 2026. The locked Puppeteer 26.0.0 package requires Node.js `>=22.12.0`. The repository now formally changes its proposed runtime to supported LTS Node 24/26; this is a change to the founder's original constraint and requires approval. Do not claim compatibility with the original Node 20 requirement.
-- The Docker benchmark was recorded on Node.js 22.23.5, ARM64 Linux.
+**Compatibility status: pending CI.** [Node 20 workflow](.github/workflows/node20-compatibility.yml) performs npm ci, checks direct dependency engine declarations, generates all three PDFs and launches the Puppeteer browser. A prior workflow attempt failed during dependency installation before PDF generation; do not claim a pass until a fresh run completes successfully.
 
-## Install
+## Install and run
 
 ```bash
+nvm install 20.19.0
+nvm use 20.19.0
 npm ci
+npm run check:node20
+npm run test:samples
 ```
 
-The `puppeteer` package downloads a compatible browser during installation. This is different from `puppeteer-core`, which does not manage a browser download.
+Individual generators: `npm run sample:pdfkit`, `npm run sample:pdfmake`, `npm run sample:puppeteer`.
 
-## Generate one sample invoice per library
+The standard `puppeteer` package downloads Chrome for Testing during install by default. `puppeteer-core` does not download/manage a browser. Include browser storage, OS libraries and Chrome child-process memory in deployment sizing.
 
-```bash
-npm run sample:pdfkit
-npm run sample:pdfmake
-npm run sample:puppeteer
-```
+## Evidence and decision documents
 
-Outputs are written under `outputs/`.
+- [Research brief](submission/research-brief-submission.md)
+- [Fact-check log](fact-check-log.md)
+- [Recommendation memo](recommendation-memo.md)
+- [AI-use log](ai-use-log.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Benchmark methodology](docs/benchmark-methodology.md)
 
-### Brief-specific script verification
-
-The three brief-specific scripts ran successfully and generated one-page A4 PDFs, each with exactly three invoice data rows (excluding the header). The PDFs were visually inspected in macOS Preview; this was a visual check, not formal linguistic validation or confirmation of perfect Indic shaping.
-
-| Script | PDF output | Preview screenshot |
-|---|---|---|
-| `scripts/brief-test-pdfkit.js` | `outputs/brief-test-pdfkit.pdf` | `screenshots/brief-pdfkit.png` |
-| `scripts/brief-test-pdfmake.js` | `outputs/brief-test-pdfmake.pdf` | `screenshots/brief-pdfmake.png` |
-| `scripts/brief-test-puppeteer.js` | `outputs/brief-test-puppeteer.pdf` | `screenshots/brief-puppeteer.png` |
-
-## Run the 300-invoice benchmarks on the host
-
-```bash
-npm run benchmark:pdfkit
-npm run benchmark:pdfmake
-npm run benchmark:puppeteer
-npm run audit:outputs
-```
-
-The benchmark scripts generate 300 invoices sequentially. QR preparation is outside the timed section. Puppeteer's browser startup is also outside its timed section. Node RSS is sampled by the scripts; Puppeteer's Node RSS does not include the separate Chrome process.
-
-## Run the 1 GiB Docker benchmarks
-
-Build the image:
-
-```bash
-docker build -t pdf-library-benchmark .
-```
-
-Then run each library in a fresh container:
-
-```bash
-docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-pdfkit.js && node scripts/record-cgroup-memory.js pdfkit"
-
-docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-pdfmake.js && node scripts/record-cgroup-memory.js pdfmake"
-
-docker run --rm --memory=1g --memory-swap=1g   -v "$PWD/outputs:/app/outputs"   pdf-library-benchmark sh -lc   "node scripts/benchmark-puppeteer.js && node scripts/record-cgroup-memory.js puppeteer"
-
-npm run audit:outputs
-```
-
-`--memory=1g --memory-swap=1g` caps the container's memory plus swap allowance at 1 GiB. `record-cgroup-memory.js` records the cgroup v2 peak after the benchmark process exits. These utilities have been run; each library has a `container-memory.json` capture alongside its `benchmark-report.json` under `outputs/benchmarks/`.
-
-The Puppeteer benchmark uses `--no-sandbox` in the isolated benchmark container. This is not a production deployment recommendation; production browser sandboxing and container security need a separate review.
-
-## Recorded Docker benchmark results
-
-These values are copied from the uploaded reports and research notes and are retained unchanged. They are distinct from the later run artifacts under `outputs/benchmarks/`; do not treat this table as a summary of those artifacts.
+## Historical performance evidence — exploratory
 
 | Metric | PDFKit | pdfmake | Puppeteer |
 |---|---:|---:|---:|
-| Invoices | 300 | 300 | 300 |
-| Errors | 0 | 0 | 0 |
-| Time | 22.12 s | 24.08 s | 32.75 s |
+| 300 sequential invoices, errors | 300, 0 | 300, 0 | 300, 0 |
+| Time in recorded run | 21.89 s | 23.70 s | 32.07 s |
 | Output size | 2.88 MB | 3.87 MB | 17.63 MB |
-| Node peak RSS | 107.30 MB | 110.86 MB | 113.60 MB |
-| Reported cgroup peak | 67.60 MiB | 176.81 MiB* | 743.05 MiB |
-| 600-second target | Pass | Pass | Pass |
+| Node peak RSS | 104.64 MB | 107.45 MB | 118.68 MB |
+| Reported cgroup peak | 75.83 MiB | 71.97 MiB | 599.38 MiB |
 
-`*` The research notes also contain 176.89 MiB for pdfmake. The source notes contain two conflicting values (176.81 and 176.89 MiB). The original raw Docker log/byte counter needed to reconcile them is not available in the submitted evidence. **This discrepancy is unresolved**; neither value is selected as authoritative, and this historical memory observation is excluded from the current-run memory comparison. Do not use it to rank libraries.
+The cgroup values for PDFKit/pdfmake are lower than Node RSS, indicating inconsistent measurement scopes or instrumentation. Do not rank memory from these readings. Results are one sequential run per library on ARM64/Node 22.23.5, not Node 20 production or concurrency evidence.
 
-### Memory caveat
+A historical pdfmake cgroup discrepancy (176.81 vs 176.89 MiB) remains unresolved. A supplied byte count of 185,479,168 converts to 176.8867 MiB (176.89 MiB), but its run provenance is not established. Do not silently substitute one number for another.
 
-The historical PDFKit Node peak RSS (107.30 MB) is higher than its reported whole-container cgroup peak (67.60 MiB). These are different accounting scopes and may treat shared pages differently. The later cgroup captures are separate artifacts and must not be paired with the historical RSS figures as though they came from the same run. Reconcile same-run raw evidence before making a memory ranking; do not use the historical PDFKit cgroup figure to claim it has the lowest memory.
+## Acceptance criteria and limitations
 
-## Current evidence limitations
+The five pass/fail criteria were formalised retrospectively, not preregistered: (1) Node 20 clean install and execution; (2) Gujarati/Hindi corpus readability; (3) A4 invoice fidelity including logo/QR/INR/tax fixtures; (4) 300 invoices within 600 seconds with zero errors; (5) <=1 GiB whole-container memory and documented distribution licences. See the research brief for evidence and verdicts.
 
-1. The brief PDFs were visually inspected in macOS Preview, but this is not formal linguistic validation and does not establish perfect Indic shaping. PDFKit has noted spacing/vowel-mark issues; complex conjuncts and matra combinations have not been comprehensively tested.
-2. The screenshots folder now contains actual screenshots, including the three brief-PDF screenshots listed above.
-3. The Node 20 requirement conflicts with the current Puppeteer lockfile engine requirement.
-4. The benchmark measurements are sequential. They do not establish production concurrency performance or the memory use of the complete application.
-5. The original project did not include a README, populated recommendation memo, populated AI-use log, or Git history.
-6. The original project package metadata declares ISC, but a corresponding project `LICENSE` file was not present in the uploaded ZIP. Confirm the intended project licence and add its full text before publishing.
+The user visually confirmed the Gujarati/Hindi samples. This is not exhaustive shaping certification. The original Gemini comparison is unavailable; candidate claims are reconstructed. Claude reviewed a draft; Copilot Chat assisted with scripts. Neither is claimed to have reproduced every benchmark. No complete transitive SBOM/vulnerability review, GST statutory compliance approval, concurrent x86 production capacity test or reliable 1 GiB cgroup certification is claimed.
 
-## Repository structure
-
-```text
-.
-├── README.md
-├── research-brief.md
-├── recommendation-memo.md
-├── fact-check-log.md
-├── ai-use-log.md
-├── THIRD_PARTY_NOTICES.md
-├── fonts/
-├── scripts/
-│   ├── pdfkit-test.js
-│   ├── pdfmake-test.js
-│   ├── puppeteer-test.js
-│   ├── brief-test-pdfkit.js
-│   ├── brief-test-pdfmake.js
-│   ├── brief-test-puppeteer.js
-│   ├── benchmark-pdfkit.js
-│   ├── benchmark-pdfmake.js
-│   ├── benchmark-puppeteer.js
-│   ├── audit-benchmark-outputs.js
-│   └── record-cgroup-memory.js
-├── outputs/
-    ├── brief-test-pdfkit.pdf
-    ├── brief-test-pdfmake.pdf
-    ├── brief-test-puppeteer.pdf
-    ├── benchmarks/
-    └── extra-run-archive/
-└── screenshots/
-    ├── brief-pdfkit.png
-    ├── brief-pdfmake.png
-    ├── brief-puppeteer.png
-    ├── indic-pdfkit.png
-    ├── indic-pdfmake.png
-    ├── indic-puppeteer.png
-    ├── pdfkit-invoice.png
-    ├── pdfmake-invoice.png
-    ├── puppeteer-invoice.png
-    └── README.md
-```
-
-## Official references
-
-- PDFKit repository and MIT licence: https://github.com/foliojs/pdfkit
-- pdfmake npm page, MIT licence, and PDFKit relationship: https://www.npmjs.com/package/pdfmake
-- Puppeteer repository and Apache-2.0 licence: https://github.com/puppeteer/puppeteer
-- Puppeteer releases: https://github.com/puppeteer/puppeteer/releases
-- Noto Gujarati font and OFL 1.1: https://github.com/notofonts/gujarati
-- Noto Devanagari font and OFL 1.1: https://github.com/notofonts/devanagari
+**Provisional recommendation:** pdfmake for the next functional prototype, PDFKit as speed-focused fallback, Puppeteer when HTML/CSS templates justify the browser footprint. No option has passed every production gate.
