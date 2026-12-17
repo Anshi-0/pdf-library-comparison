@@ -1,0 +1,46 @@
+name: Concurrent 300-invoice benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/benchmark-*.js'
+      - 'scripts/run-concurrency-benchmarks.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/concurrent-300-benchmark.yml'
+
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [pdfkit, pdfmake, puppeteer]
+        concurrency: [1, 4, 8]
+        repeat: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Record runtime
+        run: node -p "JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpus:require('os').cpus().length})"
+      - name: Run 300-invoice workload at selected concurrency
+        env:
+          TOTAL_INVOICES: 300
+          CONCURRENCY_LEVELS: ${{ matrix.concurrency }}
+          REPEATS: 1
+          LIBRARIES: ${{ matrix.library }}
+          RUN_LABEL: ${{ matrix.library }}-c${{ matrix.concurrency }}-r${{ matrix.repeat }}
+        run: npm run benchmark:concurrency
+      - name: Upload raw worker outputs and JSON report
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrent-${{ matrix.library }}-c${{ matrix.concurrency }}-r${{ matrix.repeat }}-node24-x64
+          path: outputs/concurrency/
+          if-no-files-found: error
