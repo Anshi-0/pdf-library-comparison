@@ -56,3 +56,10 @@ The production deployment architecture must also be tested on its actual CPU arc
 6. Generate a lockfile-based SBOM, scan direct and transitive dependencies for advisories, and review all package, browser, font and asset licence terms.
 
 **Decision:** pdfmake is the preferred next-stage prototype on feature fit and near-PDFKit throughput. No library has yet passed every production acceptance gate.
+
+
+## Cross-architecture and concurrency status — 17 December 2026
+
+The original 300-invoice benchmark ran sequentially on Linux ARM64/Node 22.23.5. It is not evidence of x86_64 production performance or concurrent API capacity. A separate Node 24 GitHub Actions run now passes sample generation and PDF structural validation on both Linux x86_64 and ARM64; see the [architecture evidence note](architecture-validation-2026-12-17.md). This is sample-level compatibility evidence only and does not compare speed or memory between architectures.
+
+A separate multi-process harness and CI matrix are configured for 300 invoices at concurrency 1, 4 and 8, with three repeats per library. The matrix is queued/running as of this memo revision; results are not yet available and no concurrency pass is claimed. Hosted-runner memory is not a valid substitute for fresh, isolated 1 GiB cgroup measurements, particularly for Puppeteer's Chrome child processes. The original Node 20 requirement is still unresolved: Node 24 is a proposed change and requires founder approval, or a Node-20-compatible Puppeteer dependency and retest.
