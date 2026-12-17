@@ -8,7 +8,8 @@ const TOTAL = Number(process.env.TOTAL_INVOICES || 300);
 const WORKERS = (process.env.CONCURRENCY_LEVELS || '1,4,8').split(',').map(Number);
 const REPEATS = Number(process.env.REPEATS || 1);
 const LIBRARIES = (process.env.LIBRARIES || 'pdfkit,pdfmake,puppeteer').split(',');
-const RESULTS = path.join(ROOT, 'outputs', 'concurrency', `${process.platform}-${process.arch}-node-${process.versions.node}`);
+const RUN_LABEL = process.env.RUN_LABEL || 'manual';
+const RESULTS = path.join(ROOT, 'outputs', 'concurrency', RUN_LABEL, `${process.platform}-${process.arch}-node-${process.versions.node}`);
 const SCRIPTS = {
   pdfkit: path.join(__dirname, 'benchmark-pdfkit.js'),
   pdfmake: path.join(__dirname, 'benchmark-pdfmake.js'),
