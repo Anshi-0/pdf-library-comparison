@@ -74,3 +74,8 @@ These are engineering changes made during this revision; they are not represente
 ## 8. User confirmation and final rerun — 16 December 2026
 
 After being asked to arrange a fluent Gujarati/Hindi reviewer, the user confirmed: “yes they are correct.” We record this as the user's visual confirmation of the generated Indic text. Do not represent it as an independent external review or formal linguistic sign-off. The corrected CI run 49799811821 completed successfully on Node 24 and Node 26; both jobs generated all three PDFs, passed structural validation, rendered screenshots and uploaded the artifact bundles.
+
+
+## Node 20 compatibility correction — 17 December 2026
+
+The founder explicitly retained Node 20. package.json and package-lock.json now pin Puppeteer and puppeteer-core 24.43.1, PDFKit 0.21.0, pdfmake 0.3.16 and qrcode 1.5.4; project minimum is >=20.19.0. The exact lockfile shows pdfmake and @noble/ciphers/@noble/hashes require Node >=20.19.0; Puppeteer 24.43.1 declares >=18. The initial CI attempt failed during npm install, before scripts ran. We corrected the workflow to use npm ci with the committed lockfile and test all three generators, including Puppeteer browser launch. No Node 20 pass is claimed until a subsequent run succeeds.
