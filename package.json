@@ -22,12 +22,12 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "pdfkit": "^0.21.0",
-    "pdfmake": "^0.3.16",
-    "puppeteer": "^26.0.0",
-    "qrcode": "^1.5.4"
+    "pdfkit": "0.21.0",
+    "pdfmake": "0.3.16",
+    "puppeteer": "24.43.1",
+    "qrcode": "1.5.4"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=20.19.0 <21.0.0"
   }
 }
