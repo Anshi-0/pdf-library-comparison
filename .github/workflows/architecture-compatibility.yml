@@ -1,0 +1,41 @@
+name: Architecture compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sample-pdfs:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            label: linux-x64
+          - runner: ubuntu-24.04-arm
+            label: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Record runtime architecture
+        run: node -p "JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require('os').cpus()[0]?.model})"
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate and validate all three sample PDFs
+        run: npm run test:samples
+      - name: Package outputs and metadata
+        run: |
+          mkdir -p artifacts
+          cp outputs/brief-test-*.pdf artifacts/
+          node -e "require('fs').writeFileSync('artifacts/runtime.json',JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpus:require('os').cpus().length},null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: architecture-${{ matrix.label }}-node24
+          path: artifacts/
+          if-no-files-found: error
