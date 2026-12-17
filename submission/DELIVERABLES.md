@@ -125,3 +125,13 @@ The existing locked Puppeteer version requires Node >=22.12.0. The founder's tar
 - [Benchmark methodology and memory caveats](../docs/benchmark-methodology.md)
 
 The architecture run proves only sample-generation compatibility on both hosted architectures under Node 24. It is not an architecture performance comparison. The concurrency matrix uses hosted runners and is not a substitute for 1 GiB fresh-container memory validation.
+
+
+## 12. Original Node 20 target and compatibility evidence
+
+- [Node 20 compatibility workflow](../.github/workflows/node20-compatibility.yml) — uses Node 20.19.0, clean `npm ci`, engine check, three PDF generators and real Puppeteer browser launch.
+- [Node 20 engine checker](../scripts/check-node20-compatibility.js)
+- [Dependency licence metadata inventory](../scripts/audit-dependency-licenses.js) — run `npm run audit:licenses` after `npm ci` to create a JSON report under `outputs/audits/`.
+- `package.json` and `package-lock.json` pin Puppeteer 24.43.1 / puppeteer-core 24.43.1; project minimum is Node >=20.19.0. pdfmake and the locked @noble packages also require >=20.19.0.
+- Previous Node 20 workflow attempt failed during dependency installation; it did not reach PDF generation. The revised workflow is the acceptance test. Node 20 compatibility remains pending until a fresh run succeeds.
+- Node 20 is end-of-life. It is retained for the founder's original assessment requirement, not recommended for new long-lived production deployment without explicit security acceptance and migration plan.
