@@ -15,7 +15,8 @@
     "validate:samples": "node scripts/validate-sample-pdfs.js",
     "test:samples": "npm run sample:all && npm run validate:samples",
     "benchmark:concurrency": "node scripts/run-concurrency-benchmarks.js",
-    "benchmark:concurrency:smoke": "TOTAL_INVOICES=30 CONCURRENCY_LEVELS=1,4 REPEATS=1 npm run benchmark:concurrency"
+    "benchmark:concurrency:smoke": "TOTAL_INVOICES=30 CONCURRENCY_LEVELS=1,4 REPEATS=1 npm run benchmark:concurrency",
+    "check:node20": "node scripts/check-node20-compatibility.js"
   },
   "keywords": [],
   "author": "",
