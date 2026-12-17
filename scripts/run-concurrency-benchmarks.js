@@ -80,7 +80,7 @@ async function main() {
         fs.mkdirSync(out, { recursive: true });
         fs.writeFileSync(path.join(out, 'concurrency-report.json'), JSON.stringify(report, null, 2));
         allResults.push(report);
-        console.log(JSON.stringify({ library, concurrency, repeat, generated, errors, elapsedSeconds: report.elapsedSeconds, invoicesPerSecond: report.invoicesPerSecond, cgroupPeakMB }));
+        console.log(JSON.stringify({ library, concurrency, repeat, generated, errors, elapsedSeconds: report.elapsedSeconds, invoicesPerSecond: report.invoicesPerSecond, cgroupPeakMB: cgroupAfterMB }));
         if (!report.targetMet) process.exitCode = 1;
       }
     }
