@@ -1,0 +1,52 @@
+name: Node 20 compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  node20:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+      - name: Record runtime
+        run: node -p "JSON.stringify({node:process.version,npm:require('child_process').execSync('npm --version').toString().trim(),platform:process.platform,arch:process.arch})"
+      - name: Regenerate lockfile from pinned package.json for Node 20
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Clean install and install Puppeteer's pinned browser
+        run: npm ci --no-audit --no-fund
+      - name: Check direct dependency engine declarations
+        run: npm run check:node20
+      - name: Generate and validate all sample PDFs (includes real Puppeteer browser launch)
+        run: npm run test:samples
+      - name: Upload Node 20 evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: node20-compatibility-evidence
+          path: |
+            package-lock.json
+            outputs/brief-test-*.pdf
+            screenshots/brief-test-*.png
+          if-no-files-found: warn
+      - name: Commit regenerated compatible lockfile on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: regenerate lockfile for Node 20 compatibility"
+            git push
+          fi
