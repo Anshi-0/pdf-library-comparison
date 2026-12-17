@@ -12,7 +12,8 @@
 - [Automated sample-PDF execution record — Node 24 and 26](sample-pdf-ci-evidence-2026-12-16.md)
 - [Dated fact-check log](../fact-check-log.md)
 - [AI-use log and model limitations](../ai-use-log.md)
-- [Benchmark methodology](../docs/benchmark-methodology.md)
+- [Benchmark methodology, architecture matrix and concurrency plan](../docs/benchmark-methodology.md)
+- [Cross-platform architecture validation — 17 Dec 2026](architecture-validation-2026-12-17.md)
 
 ## 2. Three brief-test scripts (source code)
 
@@ -28,6 +29,7 @@ Related 300-invoice benchmark scripts:
 - [Puppeteer benchmark](../scripts/benchmark-puppeteer.js)
 - [Output audit utility](../scripts/audit-benchmark-outputs.js)
 - [Docker benchmark runner](../scripts/run-docker-benchmarks.sh)
+- [Concurrent multi-process benchmark harness](../scripts/run-concurrency-benchmarks.js)
 
 ## 3. Latest generated PDFs and screenshots (CI artifacts)\n\nThe expanded corpus was generated successfully on Node 24 and Node 26. Download the actual six-file bundles (three PDFs and three first-page PNGs each): [Node 24 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17000605324) · [Node 26 artifact](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799034578/artifacts/17001075415). The CI run and limits are documented in [sample-PDF CI evidence](sample-pdf-ci-evidence-2026-12-16.md).\n\n## 4. Previously committed generated PDFs
 
@@ -112,3 +114,14 @@ The existing locked Puppeteer version requires Node >=22.12.0. The founder's tar
 - [Node 24 PDFs and screenshots](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/17000061394)
 - [Node 26 PDFs and screenshots](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/49799811821/artifacts/16998972819)
 - The user confirmed the Gujarati/Hindi text is correct. This is user visual confirmation and is not described as an independent external linguistic audit.
+
+
+## 11. Cross-architecture and concurrent-load validation
+
+- [Architecture workflow run — x86_64 and ARM64, Node 24](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/50053734813) — both sample-generation jobs passed.
+- [x86_64 sample outputs and runtime metadata](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/50053734813/artifacts/17115509707)
+- [ARM64 sample outputs and runtime metadata](https://github.com/Anshi-0/pdf-library-comparison/actions/runs/50053734813/artifacts/17117295214)
+- [Concurrent 300-invoice benchmark workflow](https://github.com/Anshi-0/pdf-library-comparison/actions/workflows/concurrent-300-benchmark.yml) — configured for 300 invoices, worker counts 1/4/8 and three repeats per library. Do not treat the workload as passed until all matrix jobs finish and the reports are reviewed.
+- [Benchmark methodology and memory caveats](../docs/benchmark-methodology.md)
+
+The architecture run proves only sample-generation compatibility on both hosted architectures under Node 24. It is not an architecture performance comparison. The concurrency matrix uses hosted runners and is not a substitute for 1 GiB fresh-container memory validation.
